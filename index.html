@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LYRA | ASSISTANT</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --card: rgba(20, 24, 34, 0.9);
+      --card-solid: #151924;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --red: #ff3b5c;
+      --green: #10b981;
+      --amber: #f5b942;
+      --offline: #ef4444;
+      --unknown: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 28px 28px;
+      padding-bottom: 84px;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Шапка */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .star-badge {
+      color: var(--red);
+      text-shadow: 0 0 10px rgba(255, 59, 92, 0.5);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Верхній банер */
+    .banner-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.12), #0d0f14 78%);
+    }
+
+    .banner-media {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: center center;
+      transition: transform 0.15s ease-out;
+    }
+
+    .banner-dim {
+      position: absolute;
+      inset: 0;
+      background: #0d0f14;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .banner-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 15, 20, 0) 62%, #0d0f14 100%);
+      pointer-events: none;
+    }
+
+    .banner-edit-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Контент */
+    .content {
+      position: relative;
+      z-index: 5;
+      padding: 0 14px;
+      margin-top: -16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Головна картка статусу з градієнтною рамкою */
+    .hero-card-border {
+      padding: 1px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.7), rgba(255, 59, 92, 0.75));
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.1), 0 0 24px rgba(255, 59, 92, 0.12);
+    }
+
+    .hero-card {
+      border-radius: 17px;
+      padding: 15px 14px;
+      background: linear-gradient(180deg, rgba(18, 22, 33, 0.96) 0%, rgba(13, 16, 24, 0.98) 100%);
+    }
+
+    .hero-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-bottom: 6px;
+    }
+
+    .hero-status-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--unknown);
+    }
+
+    .status-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    .status-dot.offline {
+      background: var(--offline);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+    }
+
+    .status-dot.partial {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 185, 66, 0.75);
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    /* Заголовки секцій */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    /* Сітка 7 ботів */
+    .bots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .bot-tile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(25, 30, 42, 0.92), rgba(17, 20, 29, 0.96));
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s, opacity 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bot-tile:active {
+      transform: scale(0.97);
+    }
+
+    .bot-tile.is-offline {
+      opacity: 0.58;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .bot-tile.is-last-wide {
+      grid-column: span 2;
+    }
+
+    .bot-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--bot-color, #38bdf8);
+      color: #fff;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--bot-color, #38bdf8) 38%, transparent);
+    }
+
+    .bot-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bot-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .bot-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bot-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--unknown);
+    }
+
+    .bot-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+    }
+
+    .bot-dot.offline {
+      background: var(--offline);
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Картки 2 профілів налаштувань */
+    .profiles-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .profile-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(24, 29, 41, 0.94), rgba(16, 19, 28, 0.98));
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.2s;
+    }
+
+    .profile-card:active {
+      transform: scale(0.98);
+    }
+
+    .profile-card.overdrive {
+      border-color: rgba(255, 59, 92, 0.35);
+      background: linear-gradient(90deg, rgba(255, 59, 92, 0.12), rgba(18, 22, 32, 0.96));
+    }
+
+    .profile-card.manager {
+      border-color: rgba(56, 189, 248, 0.32);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(18, 22, 32, 0.96));
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .profile-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .profile-card.manager .profile-icon {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+
+    .profile-card.overdrive .profile-icon {
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid rgba(255, 59, 92, 0.5);
+      color: var(--red);
+    }
+
+    .profile-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .profile-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .profile-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Вкладка Боти — фільтри та список */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      color: #fff;
+      border-color: rgba(0, 229, 255, 0.5);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .bots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+    }
+
+    .bot-row.is-offline {
+      opacity: 0.6;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .bot-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bot-key {
+      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #64748b;
+    }
+
+    .status-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-pill.online {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pill.offline {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .status-pill.unknown {
+      color: #cbd5e1;
+      background: rgba(100, 116, 139, 0.2);
+      border-color: rgba(100, 116, 139, 0.35);
+    }
+
+    /* Загальні картки для вкладок Налаштування та Система */
+    .panel-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .panel-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .empty-slot {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0d1018;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: rgba(0, 229, 255, 0.55);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-accent {
+      border-color: rgba(0, 229, 255, 0.55);
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 59, 92, 0.24));
+    }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .diag-box {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #0b0e15;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-word;
+    }
+
+    .warn-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: #fde68a;
+      font-size: 11.5px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    /* Нижня навігація */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(13, 16, 23, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .nav-btn.active {
+      color: var(--red);
+    }
+
+    /* Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      background: #131722;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 2px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Прев'ю редактора банера */
+    .editor-preview {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.12), #0d0f14 78%);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.96);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" onclick="tg?.close()" aria-label="Закрити">✕</button>
+      <div class="topbar-title">
+        <span>LYRA | ASSISTANT</span>
+        <span class="star-badge">★</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" onclick="refreshStatuses(true)" aria-label="Оновити статус">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Верхній банер: спочатку шукає ./cover.jpg, якщо нема — показує вбудований SVG -->
+    <div class="banner-wrap" id="mainBannerWrap">
+      <img id="mainBannerImg" class="banner-media" alt="LYRA | ASSISTANT" />
+      <svg id="mainBannerFallback" class="banner-media" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="display:none;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gLeft" cx="15%" cy="30%" r="55%">
+            <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gRight" cx="85%" cy="65%" r="55%">
+            <stop offset="0%" stop-color="#ff3b5c" stop-opacity="0.30"/>
+            <stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="bgGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+            <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="1280" height="720" fill="#0b1019"/>
+        <rect width="1280" height="720" fill="url(#gLeft)"/>
+        <rect width="1280" height="720" fill="url(#gRight)"/>
+        <rect width="1280" height="720" fill="url(#bgGrid)"/>
+
+        <!-- Лінії-конектори -->
+        <g fill="none" stroke-width="3.5" stroke-linecap="round">
+          <path d="M 278 155 L 395 155 L 445 270 L 495 270" stroke="#ff3b5c" opacity="0.85"/>
+          <path d="M 162 300 L 340 300 L 390 345 L 480 345" stroke="#10b981" opacity="0.85"/>
+          <path d="M 182 475 L 350 475 L 405 395 L 480 395" stroke="#ec4899" opacity="0.85"/>
+          <path d="M 318 595 L 415 595 L 455 450 L 495 450" stroke="#38bdf8" opacity="0.85"/>
+
+          <path d="M 1002 155 L 885 155 L 835 270 L 785 270" stroke="#f5b942" opacity="0.85"/>
+          <path d="M 1118 330 L 920 330 L 870 360 L 795 360" stroke="#8b5cf6" opacity="0.85"/>
+          <path d="M 1020 535 L 875 535 L 825 435 L 785 435" stroke="#3b82f6" opacity="0.85"/>
+        </g>
+
+        <!-- Центральні кільця та хвиля -->
+        <circle cx="640" cy="360" r="185" fill="rgba(11,16,25,0.65)" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="3"/>
+        <path d="M 505 235 A 185 185 0 0 0 505 485" fill="none" stroke="#ff3b5c" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+        <path d="M 775 235 A 185 185 0 0 1 775 485" fill="none" stroke="#00e5ff" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+        <path d="M 540 285 L 570 285 L 588 250 L 608 310 L 628 228 L 650 315 L 672 252 L 690 296 L 710 285 L 740 285" fill="none" stroke="#7ef3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="640" y="378" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="1.5">LYRA | ASSISTANT</text>
+        <text x="640" y="420" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3">ЦЕНТР КЕРУВАННЯ</text>
+
+        <!-- 7 ідеально круглих вузлів ботів -->
+        <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" font-weight="800">
+          <circle cx="220" cy="155" r="58" fill="#170d14" stroke="#ff3b5c" stroke-width="4.5"/>
+          <text x="220" y="152" fill="#ff3b5c" font-size="18">OV</text>
+          <text x="220" y="176" fill="#fff" font-size="12">OVERDRIVE</text>
+
+          <circle cx="104" cy="300" r="58" fill="#0d1715" stroke="#10b981" stroke-width="4.5"/>
+          <text x="104" y="297" fill="#10b981" font-size="18">EM</text>
+          <text x="104" y="321" fill="#fff" font-size="12">EMERALD</text>
+
+          <circle cx="124" cy="475" r="58" fill="#170f19" stroke="#ec4899" stroke-width="4.5"/>
+          <text x="124" y="472" fill="#ec4899" font-size="18">GL</text>
+          <text x="124" y="496" fill="#fff" font-size="12">GLOW</text>
+
+          <circle cx="260" cy="595" r="58" fill="#0e1722" stroke="#38bdf8" stroke-width="4.5"/>
+          <text x="260" y="592" fill="#38bdf8" font-size="18">CM</text>
+          <text x="260" y="616" fill="#fff" font-size="10.5">CHAT-MANAGER</text>
+
+          <circle cx="1060" cy="155" r="58" fill="#19160d" stroke="#f5b942" stroke-width="4.5"/>
+          <text x="1060" y="152" fill="#f5b942" font-size="18">SP</text>
+          <text x="1060" y="176" fill="#fff" font-size="12">SPARK</text>
+
+          <circle cx="1176" cy="330" r="58" fill="#131021" stroke="#8b5cf6" stroke-width="4.5"/>
+          <text x="1176" y="327" fill="#8b5cf6" font-size="18">CS</text>
+          <text x="1176" y="351" fill="#fff" font-size="12">COSMOS</text>
+
+          <circle cx="1078" cy="535" r="58" fill="#0f172a" stroke="#3b82f6" stroke-width="4.5"/>
+          <text x="1078" y="532" fill="#3b82f6" font-size="18">OR</text>
+          <text x="1078" y="556" fill="#fff" font-size="12">ORBIT</text>
+        </g>
+      </svg>
+      <div class="banner-dim" id="mainBannerDim"></div>
+      <div class="banner-fade"></div>
+      <button class="banner-edit-btn" id="editBannerBtn" onclick="openBannerEditor()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+        <span>Змінити фон</span>
+      </button>
+    </div>
+
+    <main class="content">
+      <!-- ВКЛАДКА 1: ГОЛОВНА -->
+      <section class="tab-panel active" id="tab-home">
+        <div class="hero-card-border">
+          <div class="hero-card">
+            <h1 class="hero-title">LYRA | ASSISTANT • ЦЕНТР КЕРУВАННЯ ⭐</h1>
+            <div class="hero-status-row">
+              <span class="status-dot" id="heroDot"></span>
+              <span id="heroStatusText">ВЛАСНИК ID: 9120382455 • ОЧІКУЄ API</span>
+            </div>
+            <p class="hero-sub">Усі налаштування здійснюються виключно через Асистента</p>
+            <div class="hero-pill" id="heroPill">7 ботів підключено • Джерело: не задано</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">Підключені боти (7)</span>
+          <span class="live-badge">
+            <span class="status-dot" id="summaryDot"></span>
+            <span id="summaryText">Не підключено</span>
+          </span>
+        </div>
+
+        <div class="bots-grid" id="homeBotsGrid"></div>
+
+        <div class="section-head" style="margin-top: 2px;">
+          <span class="section-title">Налаштування через асистента</span>
+        </div>
+
+        <div class="profiles-stack" id="homeProfiles"></div>
+      </section>
+
+      <!-- ВКЛАДКА 2: БОТИ -->
+      <section class="tab-panel" id="tab-bots">
+        <div class="section-head">
+          <span class="section-title">Моніторинг 7 ботів</span>
+          <span class="live-badge" id="botsTabSummary">0 / 7 онлайн</span>
+        </div>
+        <div class="filter-row" id="botsFilterRow"></div>
+        <div class="bots-list" id="botsFullList"></div>
+      </section>
+
+      <!-- ВКЛАДКА 3: НАЛАШТУВАННЯ -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="section-head">
+          <span class="section-title">2 профілі налаштувань</span>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2>LYRA | Chat-manager</h2>
+            <span class="profile-meta" id="settingsManagerMeta">6 ботів</span>
+          </div>
+          <p class="panel-text">Спільний профіль керування для 6 стандартних дзеркал Lyra.</p>
+          <div class="badges-wrap" id="settingsManagerBadges"></div>
+          <div class="empty-slot">Кнопки налаштувань для цієї групи ще не додані</div>
+        </div>
+
+        <div class="panel-card" style="border-color: rgba(255,59,92,0.32);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2>LYRA | Overdrive</h2>
+            <span class="profile-meta" id="settingsOverdriveMeta">1 бот</span>
+          </div>
+          <p class="panel-text">Окремий профіль для преміум-бота LYRA | Overdrive.</p>
+          <div class="badges-wrap" id="settingsOverdriveBadges"></div>
+          <div class="empty-slot">Кнопки налаштувань для Overdrive ще не додані</div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: СИСТЕМА -->
+      <section class="tab-panel" id="tab-system">
+        <div class="section-head">
+          <span class="section-title">Підключення API активності</span>
+        </div>
+
+        <div class="panel-card">
+          <h2>Адреса статусу (/api/status)</h2>
+          <p class="panel-text">
+            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка статусу всіх 7 ботів іде кожні 15 секунд із таймаутом 6 с.
+          </p>
+          <div>
+            <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
+            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://api.example.com/api/status" />
+          </div>
+          <div class="warn-box" id="httpWarnBox">
+            Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером. Потрібен HTTPS-тунель або домен.
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent" onclick="saveApiUrl()">Зберегти і перевірити</button>
+            <button class="btn" onclick="refreshStatuses(true)">Оновити зараз</button>
+          </div>
+          <button class="btn btn-danger" onclick="clearApiUrl()">Очистити URL</button>
+          <div class="diag-box" id="diagBox">Стан: URL не задано</div>
+        </div>
+
+        <div class="panel-card" id="systemBannerCard" style="display:none;">
+          <h2>Верхня обкладинка</h2>
+          <p class="panel-text">Редагування банера доступне лише для ID 9120382455 (зберігається локально через IndexedDB).</p>
+          <button class="btn btn-accent" onclick="openBannerEditor()">Відкрити редактор фону</button>
+        </div>
+
+        <div class="panel-card">
+          <h2>Перевірка вигляду (тест офлайн)</h2>
+          <p class="panel-text">Тимчасова імітація, щоб перевірити, як відображаються вимкнені боти до підключення сервера.</p>
+          <div class="btn-row-3">
+            <button class="btn" onclick="runMockStatus('all_on')">Усі онлайн</button>
+            <button class="btn" onclick="runMockStatus('mixed')">Частина</button>
+            <button class="btn btn-danger" onclick="runMockStatus('all_off')">Усі офлайн</button>
+          </div>
+          <button class="btn" onclick="runMockStatus('reset')">Скинути тест</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Нижня навігація -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Головна</span>
+    </button>
+    <button class="nav-btn" data-tab="bots" onclick="switchTab('bots')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7v1h1a1 1 0 1 1 0 2h-1v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1H2a1 1 0 1 1 0-2h1v-1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2Zm-3 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
+      <span>Боти (7)</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Профілі</span>
+    </button>
+    <button class="nav-btn" data-tab="system" onclick="switchTab('system')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+      <span>Система</span>
+    </button>
+  </nav>
+
+  <!-- Модальне вікно (Bottom Sheet) -->
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="if(event.target === this) closeSheet()">
+    <div class="sheet" id="sheetContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. БАЗОВІ НАЛАШТУВАННЯ
+    // =========================================================================
+    const OWNER_ID = 9120382455;
+    // Коли отримаєш HTTPS URL від сервера, можеш прописати його прямо сюди:
+    const DEFAULT_API_URL = '';
+    const POLL_INTERVAL_MS = 15000;
+    const FETCH_TIMEOUT_MS = 6000;
+
+    const LS_API_KEY = 'lyra_assistant_api_url';
+    const LS_BANNER_META_KEY = 'lyra_assistant_banner_meta';
+    const IDB_NAME = 'lyra_assistant_db';
+    const IDB_STORE = 'banner_store';
+    const IDB_KEY = 'config';
+
+    const BOTS = [
+      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', roleText: 'Окремий профіль', color: '#ff3b5c', mono: 'OV' },
+      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#38bdf8', mono: 'CM' },
+      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#10b981', mono: 'EM' },
+      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#3b82f6', mono: 'OR' },
+      { key: 'glow', name: 'LYRA | Glow', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#ec4899', mono: 'GL' },
+      { key: 'spark', name: 'LYRA | Spark', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#f5b942', mono: 'SP' },
+      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', roleText: 'Профіль: Chat-manager', color: '#8b5cf6', mono: 'CS' }
+    ];
+
+    const DEFAULT_BANNER = {
+      src: '',
+      height: 210,
+      fit: 'contain',
+      scale: 100,
+      posX: 50,
+      posY: 50,
+      dim: 0
+    };
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#0d0f14');
+        tg.setBackgroundColor('#0d0f14');
+      } catch (_) {}
+      tg.BackButton?.onClick(() => closeSheet());
+    }
+
+    const tgUserId = tg?.initDataUnsafe?.user?.id ? Number(tg.initDataUnsafe.user.id) : null;
+    // У браузері без Telegram показує кнопку для локальної перевірки; у Telegram — строго тільки OWNER_ID
+    const canEditBanner = tgUserId ? tgUserId === OWNER_ID : true;
+
+    // Стан додатка
+    let bannerConfig = { ...DEFAULT_BANNER };
+    let draftBanner = null;
+    let botsFilter = 'all';
+    let sourceMode = 'unconfigured'; // 'unconfigured' | 'api' | 'api_error' | 'mock'
+    let lastCheckTime = null;
+    let lastError = '';
+    let lastFormat = '—';
+    let pollTimer = null;
+
+    // status: 'unknown' | 'online' | 'offline'
+    const botStates = Object.fromEntries(
+      BOTS.map(b => [b.key, { status: 'unknown', lastSeen: null, ageSec: null, latencyMs: null }])
+    );
+
+    // =========================================================================
+    // 2. УТИЛІТИ
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function haptic(type = 'light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function safeLSGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeLSSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (_) {}
+    }
+
+    function safeLSRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
+    function getApiUrl() {
+      const saved = (safeLSGet(LS_API_KEY) || '').trim();
+      return saved || DEFAULT_API_URL.trim();
+    }
+
+    function formatAge(ageSec, lastSeen) {
+      let s = ageSec;
+      if (typeof s !== 'number' && typeof lastSeen === 'number') {
+        const ts = lastSeen > 1e12 ? lastSeen / 1000 : lastSeen;
+        s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+      }
+      if (typeof s !== 'number' || Number.isNaN(s)) return '—';
+      if (s < 60) return `${s} с тому`;
+      if (s < 3600) return `${Math.floor(s / 60)} хв тому`;
+      return `${Math.floor(s / 3600)} год тому`;
+    }
+
+    // =========================================================================
+    // 3. INDEXEDDB ДЛЯ ОБКЛАДИНКИ
+    // =========================================================================
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSet(value) {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, IDB_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    async function idbGet() {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function idbDelete() {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(IDB_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    // Єдина функція відображення 1:1 для головного банера та прев'ю редактора
+    function applyBannerStyles(wrapEl, imgEl, svgEl, dimEl, cfg) {
+      if (!wrapEl || !imgEl || !svgEl || !dimEl) return;
+      const height = Math.max(120, Math.min(320, Number(cfg.height) || 210));
+      const fit = cfg.fit === 'cover' ? 'cover' : 'contain';
+      const scale = Math.max(0.7, Math.min(2.0, (Number(cfg.scale) || 100) / 100));
+      const posX = Math.max(0, Math.min(100, Number(cfg.posX ?? 50)));
+      const posY = Math.max(0, Math.min(100, Number(cfg.posY ?? 50)));
+      const dim = Math.max(0, Math.min(0.75, (Number(cfg.dim) || 0) / 100));
+
+      wrapEl.style.height = `${height}px`;
+      dimEl.style.opacity = String(dim);
+
+      imgEl.style.objectFit = fit;
+      imgEl.style.objectPosition = `${posX}% ${posY}%`;
+      imgEl.style.transform = `scale(${scale})`;
+
+      // Зберігаємо правильні пропорції SVG, щоб круги ЗАВЖДИ залишались круглими
+      svgEl.setAttribute('preserveAspectRatio', fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet');
+      svgEl.style.transform = `scale(${scale})`;
+
+      const targetSrc = (cfg.src || '').trim() || './cover.jpg';
+      if (imgEl.dataset.appliedSrc !== targetSrc) {
+        imgEl.dataset.appliedSrc = targetSrc;
+        imgEl.onload = () => {
+          imgEl.style.display = 'block';
+          svgEl.style.display = 'none';
+        };
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          svgEl.style.display = 'block';
+        };
+        imgEl.src = targetSrc;
+      }
+    }
+
+    function applyMainBanner() {
+      applyBannerStyles(
+        document.getElementById('mainBannerWrap'),
+        document.getElementById('mainBannerImg'),
+        document.getElementById('mainBannerFallback'),
+        document.getElementById('mainBannerDim'),
+        bannerConfig
+      );
+    }
+
+    async function loadBannerConfig() {
+      const metaRaw = safeLSGet(LS_BANNER_META_KEY);
+      if (metaRaw) {
+        try { bannerConfig = { ...DEFAULT_BANNER, ...JSON.parse(metaRaw) }; } catch (_) {}
+      }
+      applyMainBanner();
+      try {
+        const stored = await idbGet();
+        if (stored && typeof stored === 'object') {
+          bannerConfig = { ...DEFAULT_BANNER, ...stored };
+          applyMainBanner();
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. ОПИТУВАННЯ /api/status (УСІ 7 БОТІВ)
+    // =========================================================================
+    function applyStatusPayload(data) {
+      const container = (data && typeof data.bots === 'object' && data.bots !== null) ? data.bots : data;
+      const isDetailed = BOTS.some(b => container && typeof container[b.key] === 'object' && container[b.key] !== null);
+      lastFormat = isDetailed ? 'detailed JSON' : 'boolean JSON';
+
+      BOTS.forEach(bot => {
+        const entry = container ? container[bot.key] : undefined;
+        if (typeof entry === 'boolean') {
+          botStates[bot.key] = { status: entry ? 'online' : 'offline', lastSeen: null, ageSec: null, latencyMs: null };
+        } else if (entry && typeof entry === 'object') {
+          const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online);
+          botStates[bot.key] = {
+            status: isOnline ? 'online' : 'offline',
+            lastSeen: typeof entry.last_seen === 'number' ? entry.last_seen : null,
+            ageSec: typeof entry.age_sec === 'number' ? entry.age_sec : null,
+            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null
+          };
+        } else {
+          botStates[bot.key] = { status: 'offline', lastSeen: null, ageSec: null, latencyMs: null };
+        }
+      });
+    }
+
+    function setAllBotsStatus(status) {
+      BOTS.forEach(b => {
+        botStates[b.key] = { status, lastSeen: null, ageSec: null, latencyMs: null };
+      });
+    }
+
+    async function refreshStatuses(manual = false) {
+      const url = getApiUrl();
+      const btn = document.getElementById('refreshBtn');
+      const warn = document.getElementById('httpWarnBox');
+      if (warn) warn.style.display = url.startsWith('http://') ? 'block' : 'none';
+
+      if (!url) {
+        if (sourceMode !== 'mock') {
+          sourceMode = 'unconfigured';
+          lastError = '';
+          setAllBotsStatus('unknown');
+        }
+        renderAll();
+        if (manual) showToast('Вкажи URL API у вкладці «Система»');
+        return;
+      }
+
+      btn?.classList.add('spinning');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: {
+            'Accept': 'application/json',
+            'X-Telegram-Init-Data': tg?.initData || ''
+          }
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        applyStatusPayload(json);
+        sourceMode = 'api';
+        lastError = '';
+        lastCheckTime = new Date().toLocaleTimeString('uk-UA');
+        if (manual) showToast('Статуси оновлено');
+      } catch (err) {
+        clearTimeout(timer);
+        setAllBotsStatus('offline');
+        sourceMode = 'api_error';
+        lastError = err.name === 'AbortError'
+          ? 'Таймаут (6 с) — сервер не відповідає'
+          : (err.message || 'Помилка зʼєднання або CORS');
+        lastCheckTime = new Date().toLocaleTimeString('uk-UA');
+        if (manual) showToast('Немає звʼязку з API — усі боти офлайн');
+      } finally {
+        btn?.classList.remove('spinning');
+        renderAll();
+      }
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val) {
+        clearApiUrl();
+        return;
+      }
+      safeLSSet(LS_API_KEY, val);
+      sourceMode = 'unconfigured';
+      refreshStatuses(true);
+    }
+
+    function clearApiUrl() {
+      safeLSRemove(LS_API_KEY);
+      document.getElementById('apiUrlInput').value = '';
+      sourceMode = 'unconfigured';
+      lastError = '';
+      lastFormat = '—';
+      setAllBotsStatus('unknown');
+      renderAll();
+      showToast('URL очищено');
+    }
+
+    function runMockStatus(mode) {
+      haptic('light');
+      if (mode === 'reset') {
+        sourceMode = getApiUrl() ? 'api' : 'unconfigured';
+        setAllBotsStatus('unknown');
+        if (getApiUrl()) refreshStatuses(false);
+        else renderAll();
+        showToast('Тест скинуто');
+        return;
+      }
+      sourceMode = 'mock';
+      lastCheckTime = new Date().toLocaleTimeString('uk-UA');
+      lastFormat = 'тестова симуляція';
+      lastError = '';
+      const onlineKeys = mode === 'all_on'
+        ? BOTS.map(b => b.key)
+        : mode === 'mixed'
+          ? ['overdrive', 'chat_manager', 'emerald', 'orbit', 'cosmos']
+          : [];
+      BOTS.forEach(b => {
+        const on = onlineKeys.includes(b.key);
+        botStates[b.key] = { status: on ? 'online' : 'offline', lastSeen: null, ageSec: on ? 6 : 195, latencyMs: on ? 38 : null };
+      });
+      renderAll();
+      showToast(mode === 'all_on' ? 'Тест: усі 7 онлайн' : mode === 'mixed' ? 'Тест: 5 онлайн, 2 офлайн' : 'Тест: усі 7 офлайн');
+    }
+
+    // =========================================================================
+    // 5. РЕНДЕР ІНТЕРФЕЙСУ
+    // =========================================================================
+    function countOnline(list = BOTS) {
+      return list.filter(b => botStates[b.key].status === 'online').length;
+    }
+
+    function statusLabel(st) {
+      if (st === 'online') return 'ОНЛАЙН';
+      if (st === 'offline') return 'ОФЛАЙН';
+      return 'ОЧІКУЄ API';
+    }
+
+    function renderAll() {
+      const onlineCount = countOnline();
+      const total = BOTS.length;
+
+      // Головна картка статусу
+      const heroDot = document.getElementById('heroDot');
+      const heroStatusText = document.getElementById('heroStatusText');
+      const heroPill = document.getElementById('heroPill');
+      const summaryDot = document.getElementById('summaryDot');
+      const summaryText = document.getElementById('summaryText');
+
+      heroDot.className = 'status-dot';
+      summaryDot.className = 'status-dot';
+
+      if (sourceMode === 'unconfigured') {
+        heroStatusText.textContent = `ВЛАСНИК ID: ${OWNER_ID} • ОЧІКУЄ API`;
+        heroPill.textContent = `7 ботів підключено • Джерело: не задано`;
+        summaryText.textContent = 'Не підключено';
+      } else if (sourceMode === 'api_error') {
+        heroDot.classList.add('offline');
+        summaryDot.classList.add('offline');
+        heroStatusText.textContent = `ВЛАСНИК ID: ${OWNER_ID} • ОФЛАЙН: 0 / ${total}`;
+        heroPill.textContent = `Немає звʼязку з API • Усі боти офлайн`;
+        summaryText.textContent = `0 / ${total} онлайн`;
+      } else {
+        const cls = onlineCount === total ? 'online' : onlineCount === 0 ? 'offline' : 'partial';
+        heroDot.classList.add(cls);
+        summaryDot.classList.add(cls);
+        heroStatusText.textContent = `ВЛАСНИК ID: ${OWNER_ID} • ОНЛАЙН: ${onlineCount} / ${total}`;
+        heroPill.textContent = sourceMode === 'mock'
+          ? `Режим тесту • Показано ${onlineCount} з ${total} онлайн`
+          : `Джерело: API • Оновлено о ${lastCheckTime || '—'}`;
+        summaryText.textContent = `${onlineCount} / ${total} онлайн`;
+      }
+
+      // Сітка 7 ботів на Головній
+      const grid = document.getElementById('homeBotsGrid');
+      grid.innerHTML = BOTS.map((bot, idx) => {
+        const st = botStates[bot.key].status;
+        const wideClass = idx === BOTS.length - 1 ? ' is-last-wide' : '';
+        return `
+          <button class="bot-tile ${st === 'offline' ? 'is-offline' : ''}${wideClass}" onclick="openBotDetail('${bot.key}')">
+            <span class="bot-dot ${st === 'online' ? 'online' : st === 'offline' ? 'offline' : ''}"></span>
+            <div class="bot-avatar" style="--bot-color:${bot.color}">${bot.mono}</div>
+            <div class="bot-info">
+              <div class="bot-name">${escapeHtml(bot.name)}</div>
+              <div class="bot-sub">${st === 'offline' ? 'Офлайн' : escapeHtml(bot.roleText)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // 2 профілі на Головній
+      const managerBots = BOTS.filter(b => b.group === 'manager');
+      const overdriveBot = BOTS.find(b => b.group === 'overdrive');
+      const mgrOnline = countOnline(managerBots);
+      const ovOnline = countOnline([overdriveBot]);
+
+      document.getElementById('homeProfiles').innerHTML = `
+        <button class="profile-card manager" onclick="openProfileSheet('manager')">
+          <div class="profile-left">
+            <div class="profile-icon">CM</div>
+            <div>
+              <div class="profile-title">LYRA | Chat-manager</div>
+              <div class="profile-desc">1 спільне налаштування для 6 ботів</div>
+            </div>
+          </div>
+          <span class="profile-meta">${sourceMode === 'unconfigured' ? '6 ботів' : `${mgrOnline}/6`}</span>
+        </button>
+
+        <button class="profile-card overdrive" onclick="openProfileSheet('overdrive')">
+          <div class="profile-left">
+            <div class="profile-icon">OV</div>
+            <div>
+              <div class="profile-title">LYRA | Overdrive</div>
+              <div class="profile-desc">Окреме налаштування преміум-бота</div>
+            </div>
+          </div>
+          <span class="profile-meta">${sourceMode === 'unconfigured' ? '1 бот' : `${ovOnline}/1`}</span>
+        </button>
+      `;
+
+      // Вкладка Боти
+      document.getElementById('botsTabSummary').textContent = sourceMode === 'unconfigured'
+        ? 'Очікування API'
+        : `${onlineCount} / ${total} онлайн`;
+
+      const filters = [
+        { id: 'all', label: `Усі (${total})` },
+        { id: 'manager', label: 'Chat-manager (6)' },
+        { id: 'overdrive', label: 'Overdrive (1)' },
+        { id: 'online', label: `Онлайн (${onlineCount})` },
+        { id: 'offline', label: `Офлайн (${BOTS.filter(b => botStates[b.key].status === 'offline').length})` }
+      ];
+      document.getElementById('botsFilterRow').innerHTML = filters.map(f =>
+        `<button class="chip ${botsFilter === f.id ? 'active' : ''}" onclick="setBotsFilter('${f.id}')">${f.label}</button>`
+      ).join('');
+
+      const filtered = BOTS.filter(b => {
+        const st = botStates[b.key].status;
+        if (botsFilter === 'manager') return b.group === 'manager';
+        if (botsFilter === 'overdrive') return b.group === 'overdrive';
+        if (botsFilter === 'online') return st === 'online';
+        if (botsFilter === 'offline') return st === 'offline';
+        return true;
+      });
+
+      document.getElementById('botsFullList').innerHTML = filtered.length
+        ? filtered.map(bot => {
+            const info = botStates[bot.key];
+            const ageText = formatAge(info.ageSec, info.lastSeen);
+            return `
+              <div class="bot-row ${info.status === 'offline' ? 'is-offline' : ''}" onclick="openBotDetail('${bot.key}')">
+                <div class="bot-row-left">
+                  <div class="bot-avatar" style="--bot-color:${bot.color}">${bot.mono}</div>
+                  <div class="bot-info">
+                    <div class="bot-name">${escapeHtml(bot.name)}</div>
+                    <div class="bot-key">${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}</div>
+                  </div>
+                </div>
+                <span class="status-pill ${info.status}">${statusLabel(info.status)}</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="empty-slot">Немає ботів за цим фільтром</div>`;
+
+      // Вкладка Профілі
+      document.getElementById('settingsManagerMeta').textContent = sourceMode === 'unconfigured' ? '6 ботів' : `${mgrOnline} / 6 онлайн`;
+      document.getElementById('settingsOverdriveMeta').textContent = sourceMode === 'unconfigured' ? '1 бот' : `${ovOnline} / 1 онлайн`;
+
+      const badgeHtml = b => {
+        const st = botStates[b.key].status;
+        return `<span class="mini-badge"><span class="status-dot ${st === 'online' ? 'online' : st === 'offline' ? 'offline' : ''}"></span>${escapeHtml(b.name.replace('LYRA | ', ''))}</span>`;
+      };
+      document.getElementById('settingsManagerBadges').innerHTML = managerBots.map(badgeHtml).join('');
+      document.getElementById('settingsOverdriveBadges').innerHTML = badgeHtml(overdriveBot);
+
+      // Вкладка Система — діагностика
+      const currentUrl = getApiUrl();
+      document.getElementById('diagBox').innerHTML =
+        `URL: ${escapeHtml(currentUrl || 'не задано')}<br>` +
+        `Режим: ${escapeHtml(sourceMode)}<br>` +
+        `Формат: ${escapeHtml(lastFormat)}<br>` +
+        `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
+        `Помилка: ${escapeHtml(lastError || 'немає')}`;
+    }
+
+    function setBotsFilter(f) {
+      haptic('light');
+      botsFilter = f;
+      renderAll();
+    }
+
+    function switchTab(tabId) {
+      haptic('light');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`)?.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. BOTTOM SHEETS (ДЕТАЛІ БОТА, ПРОФІЛЬ, РЕДАКТОР БАНЕРА)
+    // =========================================================================
+    function openSheet(html) {
+      document.getElementById('sheetContent').innerHTML = `<div class="sheet-handle"></div>${html}`;
+      document.getElementById('sheetBackdrop').classList.add('open');
+      try { tg?.BackButton?.show(); } catch (_) {}
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      draftBanner = null;
+      try { tg?.BackButton?.hide(); } catch (_) {}
+    }
+
+    function openBotDetail(key) {
+      haptic('light');
+      const bot = BOTS.find(b => b.key === key);
+      if (!bot) return;
+      const info = botStates[key];
+      const age = formatAge(info.ageSec, info.lastSeen);
+      openSheet(`
+        <div class="sheet-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="bot-avatar" style="--bot-color:${bot.color}; width:40px; height:40px;">${bot.mono}</div>
+            <div>
+              <div class="sheet-title">${escapeHtml(bot.name)}</div>
+              <div class="bot-key">API key: ${bot.key}</div>
+            </div>
+          </div>
+          <span class="status-pill ${info.status}">${statusLabel(info.status)}</span>
+        </div>
+        <div class="diag-box">
+          Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
+          Остання активність: ${escapeHtml(age)}<br>
+          Затримка: ${info.latencyMs !== null ? `${info.latencyMs} мс` : '—'}
+        </div>
+        <button class="btn" onclick="closeSheet()">Закрити</button>
+      `);
+    }
+
+    function openProfileSheet(groupKey) {
+      haptic('light');
+      const isOv = groupKey === 'overdrive';
+      const list = BOTS.filter(b => b.group === groupKey);
+      openSheet(`
+        <div class="sheet-header">
+          <div class="sheet-title">${isOv ? 'LYRA | Overdrive' : 'LYRA | Chat-manager'}</div>
+          <span class="profile-meta">${countOnline(list)} / ${list.length} онлайн</span>
+        </div>
+        <p class="panel-text">
+          ${isOv
+            ? 'Окремий профіль для преміум-бота LYRA | Overdrive.'
+            : 'Єдиний профіль налаштувань, який одночасно застосовується до 6 ботів.'}
+        </p>
+        <div class="badges-wrap">
+          ${list.map(b => {
+            const st = botStates[b.key].status;
+            return `<span class="mini-badge"><span class="status-dot ${st === 'online' ? 'online' : st === 'offline' ? 'offline' : ''}"></span>${escapeHtml(b.name)}</span>`;
+          }).join('')}
+        </div>
+        <div class="empty-slot">Місце для майбутніх кнопок налаштувань</div>
+        <button class="btn" onclick="closeSheet()">Закрити</button>
+      `);
+    }
+
+    function openBannerEditor() {
+      if (!canEditBanner) return;
+      haptic('light');
+      draftBanner = { ...bannerConfig };
+      const fallbackSvgMarkup = document.getElementById('mainBannerFallback').innerHTML;
+
+      openSheet(`
+        <div class="sheet-header">
+          <div class="sheet-title">Редактор обкладинки</div>
+          <button class="btn" style="padding:5px 10px; font-size:11px;" onclick="applyAuto169()">16:9 Авто</button>
+        </div>
+
+        <div class="editor-preview" id="prevWrap">
+          <img id="prevImg" class="banner-media" alt="Прев'ю" />
+          <svg id="prevSvg" class="banner-media" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="display:none;" xmlns="http://www.w3.org/2000/svg">${fallbackSvgMarkup}</svg>
+          <div class="banner-dim" id="prevDim"></div>
+          <div class="banner-fade"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="bannerFileInput">Завантажити фото з пристрою</label>
+          <input id="bannerFileInput" class="text-input" type="file" accept="image/*" />
+        </div>
+
+        <div>
+          <label class="field-label" for="bannerUrlInput">Або URL зображення (порожнє = ./cover.jpg)</label>
+          <input id="bannerUrlInput" class="text-input" type="url" value="${escapeHtml(draftBanner.src.startsWith('data:') ? '' : draftBanner.src)}" placeholder="./cover.jpg або https://..." />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn ${draftBanner.fit === 'contain' ? 'btn-accent' : ''}" id="fitContainBtn" onclick="setDraftFit('contain')">Вмістити (100%)</button>
+          <button class="btn ${draftBanner.fit === 'cover' ? 'btn-accent' : ''}" id="fitCoverBtn" onclick="setDraftFit('cover')">Заповнити</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Висота</span><span id="valHeight">${draftBanner.height}px</span></div>
+          <input type="range" id="rngHeight" min="140" max="280" value="${draftBanner.height}" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Масштаб</span><span id="valScale">${draftBanner.scale}%</span></div>
+          <input type="range" id="rngScale" min="70" max="200" value="${draftBanner.scale}" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Позиція X</span><span id="valPosX">${draftBanner.posX}%</span></div>
+          <input type="range" id="rngPosX" min="0" max="100" value="${draftBanner.posX}" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Позиція Y</span><span id="valPosY">${draftBanner.posY}%</span></div>
+          <input type="range" id="rngPosY" min="0" max="100" value="${draftBanner.posY}" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Затемнення</span><span id="valDim">${draftBanner.dim}%</span></div>
+          <input type="range" id="rngDim" min="0" max="70" value="${draftBanner.dim}" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-accent" onclick="saveBannerChanges()">Зберегти зміни</button>
+          <button class="btn btn-danger" onclick="resetBanner()">Скинути</button>
+        </div>
+      `);
+
+      const updatePrev = () => applyBannerStyles(
+        document.getElementById('prevWrap'),
+        document.getElementById('prevImg'),
+        document.getElementById('prevSvg'),
+        document.getElementById('prevDim'),
+        draftBanner
+      );
+      updatePrev();
+
+      document.getElementById('bannerFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1280;
+            const ratio = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            draftBanner.src = canvas.toDataURL('image/jpeg', 0.86);
+            updatePrev();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('bannerUrlInput').addEventListener('input', (e) => {
+        draftBanner.src = e.target.value.trim();
+        updatePrev();
+      });
+
+      const bindSlider = (id, key, labelId, unit) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          draftBanner[key] = Number(e.target.value);
+          document.getElementById(labelId).textContent = `${draftBanner[key]}${unit}`;
+          updatePrev();
+        });
+      };
+      bindSlider('rngHeight', 'height', 'valHeight', 'px');
+      bindSlider('rngScale', 'scale', 'valScale', '%');
+      bindSlider('rngPosX', 'posX', 'valPosX', '%');
+      bindSlider('rngPosY', 'posY', 'valPosY', '%');
+      bindSlider('rngDim', 'dim', 'valDim', '%');
+    }
+
+    function setDraftFit(fit) {
+      if (!draftBanner) return;
+      draftBanner.fit = fit;
+      document.getElementById('fitContainBtn')?.classList.toggle('btn-accent', fit === 'contain');
+      document.getElementById('fitCoverBtn')?.classList.toggle('btn-accent', fit === 'cover');
+      applyBannerStyles(
+        document.getElementById('prevWrap'),
+        document.getElementById('prevImg'),
+        document.getElementById('prevSvg'),
+        document.getElementById('prevDim'),
+        draftBanner
+      );
+    }
+
+    function applyAuto169() {
+      if (!draftBanner) return;
+      const w = document.getElementById('mainBannerWrap')?.clientWidth || 390;
+      const autoH = Math.max(140, Math.min(280, Math.round(w * 9 / 16)));
+      draftBanner.height = autoH;
+      draftBanner.fit = 'contain';
+      draftBanner.scale = 100;
+      draftBanner.posX = 50;
+      draftBanner.posY = 50;
+      document.getElementById('rngHeight').value = autoH;
+      document.getElementById('valHeight').textContent = `${autoH}px`;
+      document.getElementById('rngScale').value = 100;
+      document.getElementById('valScale').textContent = '100%';
+      document.getElementById('rngPosX').value = 50;
+      document.getElementById('valPosX').textContent = '50%';
+      document.getElementById('rngPosY').value = 50;
+      document.getElementById('valPosY').textContent = '50%';
+      setDraftFit('contain');
+    }
+
+    async function saveBannerChanges() {
+      if (!draftBanner) return;
+      bannerConfig = { ...draftBanner };
+      // Спочатку миттєво застосовуємо у памʼяті, щоб UI точно оновився
+      applyMainBanner();
+      const meta = { ...bannerConfig };
+      if (meta.src.startsWith('data:')) meta.src = '';
+      safeLSSet(LS_BANNER_META_KEY, JSON.stringify(meta));
+      try {
+        await idbSet(bannerConfig);
+      } catch (_) {}
+      closeSheet();
+      showToast('Обкладинку збережено');
+    }
+
+    async function resetBanner() {
+      bannerConfig = { ...DEFAULT_BANNER };
+      applyMainBanner();
+      safeLSRemove(LS_BANNER_META_KEY);
+      try { await idbDelete(); } catch (_) {}
+      closeSheet();
+      showToast('Скинуто до стандартного фону');
+    }
+
+    // =========================================================================
+    // 7. СТАРТ
+    // =========================================================================
+    (async function init() {
+      if (canEditBanner) {
+        document.getElementById('editBannerBtn').style.display = 'inline-flex';
+        document.getElementById('systemBannerCard').style.display = 'flex';
+      }
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      await loadBannerConfig();
+      renderAll();
+      await refreshStatuses(false);
+      pollTimer = setInterval(() => {
+        if (!document.hidden && getApiUrl()) {
+          refreshStatuses(false);
+        }
+      }, POLL_INTERVAL_MS);
+    })();
+  </script>
+</body>
+</html>
