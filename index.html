@@ -258,7 +258,7 @@
       color: var(--muted);
     }
 
-    /* Вкладка Боти */
+    /* Фільтри */
     .filter-row {
       display: flex;
       gap: 7px;
@@ -296,6 +296,7 @@
       box-shadow: 0 0 12px rgba(245, 185, 66, 0.18);
     }
 
+    /* Вкладка Боти */
     .bots-list {
       display: flex;
       flex-direction: column;
@@ -332,8 +333,10 @@
     }
 
     .bot-avatar {
-      width: 34px;
-      height: 34px;
+      position: relative;
+      overflow: hidden;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -346,6 +349,16 @@
       border: 1.5px solid var(--bot-color, #38bdf8);
       color: #fff;
       box-shadow: 0 0 12px color-mix(in srgb, var(--bot-color, #38bdf8) 38%, transparent);
+    }
+
+    .avatar-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
 
     .bot-info {
@@ -396,7 +409,7 @@
       border-color: rgba(100, 116, 139, 0.35);
     }
 
-    /* Вкладка Гаманець (точно як на макеті) */
+    /* Вкладка Гаманець */
     .wallet-balance-card {
       position: relative;
       display: flex;
@@ -496,8 +509,10 @@
     }
 
     .wallet-bot-badge {
-      width: 26px;
-      height: 26px;
+      position: relative;
+      overflow: hidden;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -554,10 +569,11 @@
     }
 
     .tx-avatar {
+      position: relative;
+      overflow: hidden;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      object-fit: cover;
       flex-shrink: 0;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(139, 92, 246, 0.25));
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -637,7 +653,7 @@
       line-height: 1.45;
     }
 
-    /* Загальні картки (Профіль та Налаштування) */
+    /* Картки Профіль та Налаштування */
     .panel-card {
       padding: 14px;
       border-radius: 16px;
@@ -786,7 +802,7 @@
       display: none;
     }
 
-    /* Нижня навігація (5 вкладок як на макеті) */
+    /* Нижня навігація (5 вкладок) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1118,7 +1134,7 @@
         <div class="wallet-groups" id="walletGroups"></div>
       </section>
 
-      <!-- 5. НАЛАШТУВАННЯ (замість Системи) -->
+      <!-- 5. НАЛАШТУВАННЯ -->
       <section class="tab-panel" id="tab-settings">
         <div class="section-head">
           <span class="section-title">Підключення API</span>
@@ -1127,7 +1143,7 @@
         <div class="panel-card">
           <h2>Адреса статусу та гаманця (/api/status)</h2>
           <p class="panel-text">
-            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
+            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів, їхніх аватарок і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
           </p>
           <div>
             <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
@@ -1255,18 +1271,17 @@
     let bannerConfig = { ...DEFAULT_BANNER };
     let draftBanner = null;
     let botsFilter = 'all';
-    let walletFilter = 'all'; // 'all' | 'premium' | 'notes' | 'today'
-    let sourceMode = 'unconfigured'; // 'unconfigured' | 'api' | 'api_error' | 'mock'
+    let walletFilter = 'all';
+    let sourceMode = 'unconfigured';
     let lastCheckTime = null;
     let lastError = '';
     let lastFormat = '—';
     let walletMockActive = false;
 
     const botStates = Object.fromEntries(
-      BOTS.map(b => [b.key, { status: 'unknown', lastSeen: null, ageSec: null, latencyMs: null }])
+      BOTS.map(b => [b.key, { status: 'unknown', lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
     );
 
-    // Стан гаманця (поки порожній — 0 ★)
     let walletState = {
       balance: 0,
       todayTotal: 0,
@@ -1304,6 +1319,25 @@
     function getApiUrl() {
       const saved = (safeLSGet(LS_API_KEY) || '').trim();
       return saved || DEFAULT_API_URL.trim();
+    }
+
+    function resolveApiAssetUrl(path) {
+      if (!path) return '';
+      if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+      const apiUrl = getApiUrl();
+      if (!apiUrl) return '';
+      try {
+        return new URL(path, apiUrl).href;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function renderBotAvatarInner(bot, avatarUrl) {
+      const img = avatarUrl
+        ? `<img class="avatar-img" src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+        : '';
+      return `<span>${escapeHtml(bot.mono)}</span>${img}`;
     }
 
     function formatStars(n) {
@@ -1474,7 +1508,7 @@
     }
 
     // =========================================================================
-    // 4. ОПИТУВАННЯ /api/status (БОТИ + ГАМАНЕЦЬ)
+    // 4. ОПИТУВАННЯ /api/status (БОТИ + АВАТАРКИ + ГАМАНЕЦЬ)
     // =========================================================================
     function applyStatusPayload(data) {
       const container = (data && typeof data.bots === 'object' && data.bots !== null) ? data.bots : data;
@@ -1484,23 +1518,33 @@
       BOTS.forEach(bot => {
         const entry = container ? container[bot.key] : undefined;
         if (typeof entry === 'boolean') {
-          botStates[bot.key] = { status: entry ? 'online' : 'offline', lastSeen: null, ageSec: null, latencyMs: null };
+          botStates[bot.key] = {
+            status: entry ? 'online' : 'offline',
+            lastSeen: null,
+            ageSec: null,
+            latencyMs: null,
+            avatarUrl: ''
+          };
         } else if (entry && typeof entry === 'object') {
           const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online);
           botStates[bot.key] = {
             status: isOnline ? 'online' : 'offline',
             lastSeen: typeof entry.last_seen === 'number' ? entry.last_seen : null,
             ageSec: typeof entry.age_sec === 'number' ? entry.age_sec : null,
-            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null
+            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null,
+            avatarUrl: resolveApiAssetUrl(entry.avatar_url)
           };
         } else {
-          botStates[bot.key] = { status: 'offline', lastSeen: null, ageSec: null, latencyMs: null };
+          botStates[bot.key] = { status: 'offline', lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' };
         }
       });
 
-      // Якщо бекенд повертає блок wallet — оновлюємо баланс і транзакції Stars
       if (!walletMockActive && data && typeof data.wallet === 'object' && data.wallet !== null) {
-        const txs = Array.isArray(data.wallet.transactions) ? data.wallet.transactions : [];
+        const rawTxs = Array.isArray(data.wallet.transactions) ? data.wallet.transactions : [];
+        const txs = rawTxs.map(t => ({
+          ...t,
+          avatar_url: resolveApiAssetUrl(t.avatar_url)
+        }));
         const computedTotal = txs.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
         const computedToday = txs.filter(isTxToday).reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
         walletState = {
@@ -1511,9 +1555,10 @@
       }
     }
 
-    function setAllBotsStatus(status) {
+    function setAllBotsStatus(status, keepAvatars = false) {
       BOTS.forEach(b => {
-        botStates[b.key] = { status, lastSeen: null, ageSec: null, latencyMs: null };
+        const prevAvatar = keepAvatars ? (botStates[b.key]?.avatarUrl || '') : '';
+        botStates[b.key] = { status, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: prevAvatar };
       });
     }
 
@@ -1559,7 +1604,7 @@
         if (manual) showToast('Дані оновлено');
       } catch (err) {
         clearTimeout(timer);
-        setAllBotsStatus('offline');
+        setAllBotsStatus('offline', true);
         sourceMode = 'api_error';
         lastError = err.name === 'AbortError'
           ? 'Таймаут (6 с) — сервер не відповідає'
@@ -1607,7 +1652,14 @@
           : [];
       BOTS.forEach(b => {
         const on = onlineKeys.includes(b.key);
-        botStates[b.key] = { status: on ? 'online' : 'offline', lastSeen: null, ageSec: on ? 6 : 195, latencyMs: on ? 38 : null };
+        const prevAvatar = botStates[b.key]?.avatarUrl || '';
+        botStates[b.key] = {
+          status: on ? 'online' : 'offline',
+          lastSeen: null,
+          ageSec: on ? 6 : 195,
+          latencyMs: on ? 38 : null,
+          avatarUrl: prevAvatar
+        };
       });
       renderAll();
       showToast(mode === 'all_on' ? 'Тест: усі 7 онлайн' : mode === 'mixed' ? 'Тест: 5 онлайн, 2 офлайн' : 'Тест: усі 7 офлайн');
@@ -1643,7 +1695,7 @@
       walletMockActive = false;
       walletState = { balance: 0, todayTotal: 0, transactions: [] };
       sourceMode = getApiUrl() ? 'api' : 'unconfigured';
-      setAllBotsStatus('unknown');
+      setAllBotsStatus('unknown', true);
       if (getApiUrl()) refreshStatuses(false);
       else renderAll();
       showToast('Тест скинуто');
@@ -1699,7 +1751,6 @@
         return;
       }
 
-      // Групуємо оплати по ботах у порядку списку BOTS
       const groupsMap = new Map();
       filteredTx.forEach(tx => {
         const key = tx.bot_key || 'chat_manager';
@@ -1713,19 +1764,23 @@
       ];
 
       container.innerHTML = orderedKeys.map(key => {
-        const bot = BOTS.find(b => b.key === key) || { name: key, color: '#38bdf8', mono: 'LY' };
+        const bot = BOTS.find(b => b.key === key) || { key, name: key, color: '#38bdf8', mono: 'LY' };
+        const botAvatarUrl = botStates[key]?.avatarUrl || '';
         const items = groupsMap.get(key);
         const groupSum = items.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
         const rowsHtml = items.map(tx => {
-          const avatarHtml = tx.avatar_url
-            ? `<img class="tx-avatar" src="${escapeHtml(tx.avatar_url)}" alt="" />`
-            : `<div class="tx-avatar">${escapeHtml(getInitials(tx.user_name))}</div>`;
+          const userImg = tx.avatar_url
+            ? `<img class="avatar-img" src="${escapeHtml(tx.avatar_url)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+            : '';
 
           return `
             <div class="tx-row">
               <div class="tx-left">
-                ${avatarHtml}
+                <div class="tx-avatar">
+                  <span>${escapeHtml(getInitials(tx.user_name))}</span>
+                  ${userImg}
+                </div>
                 <div class="bot-info">
                   <div class="tx-user-name">${escapeHtml(tx.user_name || 'Користувач')}</div>
                   <div class="tx-user-id">ID: ${escapeHtml(tx.user_id ?? '—')}</div>
@@ -1744,7 +1799,9 @@
           <div class="wallet-group-card">
             <div class="wallet-group-head">
               <div class="wallet-group-bot">
-                <div class="wallet-bot-badge" style="--bot-color:${bot.color}">${bot.mono}</div>
+                <div class="wallet-bot-badge" style="--bot-color:${bot.color}">
+                  ${renderBotAvatarInner(bot, botAvatarUrl)}
+                </div>
                 <div class="wallet-group-name">${escapeHtml(bot.name)}</div>
               </div>
               <div class="wallet-group-meta">
@@ -1762,7 +1819,6 @@
       const onlineCount = countOnline();
       const total = BOTS.length;
 
-      // Верхній компактний індикатор
       const topStatus = document.getElementById('topStatus');
       const topDot = document.getElementById('topStatusDot');
       const topText = document.getElementById('topStatusText');
@@ -1782,7 +1838,6 @@
         topText.textContent = onlineCount === total ? 'online' : `online (${onlineCount}/${total})`;
       }
 
-      // Вкладка Боти (7)
       document.getElementById('botsTabSummary').textContent = sourceMode === 'unconfigured'
         ? 'Очікування API'
         : `${onlineCount} / ${total} онлайн`;
@@ -1814,7 +1869,9 @@
             return `
               <div class="bot-row ${info.status === 'offline' ? 'is-offline' : ''}" onclick="openBotDetail('${bot.key}')">
                 <div class="bot-row-left">
-                  <div class="bot-avatar" style="--bot-color:${bot.color}">${bot.mono}</div>
+                  <div class="bot-avatar" style="--bot-color:${bot.color}">
+                    ${renderBotAvatarInner(bot, info.avatarUrl)}
+                  </div>
                   <div class="bot-info">
                     <div class="bot-name">${escapeHtml(bot.name)}</div>
                     <div class="bot-key">${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}</div>
@@ -1826,7 +1883,6 @@
           }).join('')
         : `<div class="empty-slot">Немає ботів за цим фільтром</div>`;
 
-      // Вкладка Профіль
       const managerBots = BOTS.filter(b => b.group === 'manager');
       const overdriveBot = BOTS.find(b => b.group === 'overdrive');
       const mgrOnline = countOnline(managerBots);
@@ -1842,15 +1898,15 @@
       document.getElementById('profileManagerBadges').innerHTML = managerBots.map(badgeHtml).join('');
       document.getElementById('profileOverdriveBadges').innerHTML = badgeHtml(overdriveBot);
 
-      // Вкладка Гаманець
       renderWallet();
 
-      // Вкладка Налаштування — діагностика
       const currentUrl = getApiUrl();
+      const loadedBotAvatars = BOTS.filter(b => Boolean(botStates[b.key]?.avatarUrl)).length;
       document.getElementById('diagBox').innerHTML =
         `URL: ${escapeHtml(currentUrl || 'не задано')}<br>` +
         `Режим: ${escapeHtml(sourceMode)}<br>` +
         `Формат: ${escapeHtml(lastFormat)}<br>` +
+        `Аватарок ботів: ${loadedBotAvatars} / ${total}<br>` +
         `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
         `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
         `Помилка: ${escapeHtml(lastError || 'немає')}`;
@@ -1927,7 +1983,9 @@
       openSheet(`
         <div class="sheet-header">
           <div style="display:flex; align-items:center; gap:10px;">
-            <div class="bot-avatar" style="--bot-color:${bot.color}; width:40px; height:40px;">${bot.mono}</div>
+            <div class="bot-avatar" style="--bot-color:${bot.color}; width:42px; height:42px;">
+              ${renderBotAvatarInner(bot, info.avatarUrl)}
+            </div>
             <div>
               <div class="sheet-title">${escapeHtml(bot.name)}</div>
               <div class="bot-key">API key: ${bot.key}</div>
@@ -1937,6 +1995,7 @@
         </div>
         <div class="diag-box">
           Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
+          Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>
           Остання активність: ${escapeHtml(age)}<br>
           Затримка: ${info.latencyMs !== null ? `${info.latencyMs} мс` : '—'}
         </div>
