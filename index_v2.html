@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LYRA | ASSISTANT</title>
+  <title>LYRA | ASSISTANT (v2)</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -16,7 +16,6 @@
       --accent: #22c55e;
       --accent-soft: rgba(34,197,94,0.14);
       --gold: #f5b942;
-      --danger: #ef4444;
       --radius: 16px;
     }
 
@@ -31,7 +30,7 @@
         linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
       background-size: 22px 22px;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
 
     .app { max-width: 540px; margin: 0 auto; padding: 14px; }
@@ -109,13 +108,13 @@
       padding: 12px 14px; margin-bottom: 9px; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .bot-card:active { transform: scale(0.99); }
-    .bot-card[data-bot="emerald"] { border-color: rgba(34,197,94,0.35); }
+    .bot-card[data-bot="emerald"] { border-color: rgba(34,197,94,0.45); }
     .bot-left { display: flex; align-items: center; gap: 12px; }
     .bot-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #1c2230; }
     .bot-name { font-weight: 600; font-size: 14px; }
     .bot-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .bot-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
-    .bot-bars span { width: 3px; border-radius: 2px; background: var(--accent); opacity: 0.75; }
+    .bot-bars span { width: 3px; border-radius: 2px; background: var(--accent); opacity: 0.8; }
 
     .btn {
       width: 100%; border: 1px solid var(--border); background: var(--panel-2);
@@ -155,7 +154,7 @@
     .close-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
     .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; font-size: 11px; color: var(--muted); }
-    .day-bar { height: 46px; background: var(--panel-2); border-radius: 8px; display: flex; align-items: flex-end; padding: 3px; }
+    .day-bar { height: 52px; background: var(--panel-2); border-radius: 8px; display: flex; align-items: flex-end; padding: 3px; }
     .day-bar i { display: block; width: 100%; background: var(--accent); border-radius: 5px; }
     .hidden { display: none !important; }
   </style>
@@ -174,7 +173,7 @@
       <img id="coverImg" alt="Обкладинка" />
       <div class="cover-content">
         <div class="cover-title">LYRA | ASSISTANT</div>
-        <div class="cover-sub">ЦЕНТР КЕРУВАННЯ</div>
+        <div class="cover-sub">ЦЕНТР КЕРУВАННЯ · V2</div>
       </div>
     </div>
 
@@ -235,7 +234,7 @@
       <div class="section-title">Сповіщення</div>
       <div class="card">
         <div class="bot-name">Центр сповіщень</div>
-        <div class="bot-meta">Останній стан: <span id="alertsUpdatedLabel">Оновлено</span></div>
+        <div class="bot-meta">Стан: <span id="alertsUpdatedLabel">Оновлено</span></div>
       </div>
     </section>
 
@@ -254,16 +253,18 @@
       </div>
       <div class="card">
         <div class="bot-name">Історія надходжень поки порожня</div>
-        <div class="bot-meta">Стан синхронізації: <span id="walletUpdatedLabel">Оновлено</span></div>
+        <div class="bot-meta">Стан: <span id="walletUpdatedLabel">Оновлено</span></div>
       </div>
     </section>
 
     <!-- НАЛАШТУВАННЯ -->
     <section class="page" id="page-settings">
+      <div id="apiSettingsMount" class="hidden"></div>
+
       <div class="section-title">Верхня обкладинка</div>
       <div class="card">
         <div class="bot-name">Редактор фону</div>
-        <div class="bot-meta" style="margin-bottom: 10px;">Зберігається локально на пристрої (не злітає після перезапуску).</div>
+        <div class="bot-meta" style="margin-bottom: 10px;">Зберігається локально (IndexedDB + localStorage), не злітає після перезапуску.</div>
         <input type="file" id="coverInput" accept="image/*" class="hidden" />
         <div style="display: grid; gap: 8px;">
           <button class="btn primary" type="button" id="openCoverBtn">Відкрити редактор фону</button>
@@ -273,7 +274,7 @@
     </section>
   </div>
 
-  <!-- МОДАЛКА СТАТИСТИКИ БОТА -->
+  <!-- МОДАЛКА ДЕТАЛЬНОЇ СТАТИСТИКИ БОТА -->
   <div class="modal-backdrop" id="botModal">
     <div class="modal">
       <div class="modal-head">
@@ -281,7 +282,7 @@
           <img class="bot-avatar" id="modalBotAvatar" alt="" />
           <div>
             <div class="bot-name" id="modalBotName">Bot</div>
-            <div class="bot-meta" id="modalBotKey">key</div>
+            <div class="bot-meta" id="modalBotMeta">key · active</div>
           </div>
         </div>
         <button class="close-btn" type="button" id="closeModalBtn">Закрити</button>
@@ -294,6 +295,14 @@
         <div class="mini-card">
           <div class="mini-val" id="modalShare">0%</div>
           <div class="mini-sub">Частка навантаження</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-val" id="modalAvg">0</div>
+          <div class="mini-sub">Середнє / день</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-val" id="modalPeak">Пн</div>
+          <div class="mini-sub">Піковий день</div>
         </div>
       </div>
       <div class="days" id="modalDays"></div>
@@ -317,25 +326,32 @@
       showLastActivity: false,
       showApiSettings: false,
       bots: [
-        { key: "overdrive", name: "LYRA | Overdrive", requests: 0, share: "0%", bars: [18, 28, 14, 36, 22, 40, 26], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/overdrive.jpg" },
-        { key: "chat-manager", name: "LYRA | Chat-manager", requests: 0, share: "0%", bars: [20, 22, 30, 25, 19, 34, 28], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/chat-manager.jpg" },
-        { key: "emerald", name: "LYRA | Emerald", requests: 0, share: "0%", bars: [25, 35, 42, 30, 38, 48, 44], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/emerald.jpg" },
-        { key: "orbit", name: "LYRA | Orbit", requests: 0, share: "0%", bars: [12, 18, 16, 24, 20, 22, 19], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/orbit.jpg" },
-        { key: "glow", name: "LYRA | Glow", requests: 0, share: "0%", bars: [15, 21, 19, 27, 23, 29, 24], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/glow.jpg" },
-        { key: "spark", name: "LYRA | Spark", requests: 0, share: "0%", bars: [14, 20, 26, 22, 18, 25, 21], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/spark.jpg" },
-        { key: "cosmos", name: "LYRA | Cosmos", requests: 0, share: "0%", bars: [17, 19, 23, 28, 24, 31, 27], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/cosmos.jpg" }
+        { key: "overdrive", name: "LYRA | Overdrive", status: "online", requests: 0, share: "0%", bars: [18, 28, 14, 36, 22, 40, 26], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/overdrive.jpg" },
+        { key: "chat-manager", name: "LYRA | Chat-manager", status: "online", requests: 0, share: "0%", bars: [20, 22, 30, 25, 19, 34, 28], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/chat-manager.jpg" },
+        { key: "emerald", name: "LYRA | Emerald", status: "online", requests: 0, share: "0%", bars: [25, 35, 42, 30, 38, 48, 44], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/emerald.jpg" },
+        { key: "orbit", name: "LYRA | Orbit", status: "online", requests: 0, share: "0%", bars: [12, 18, 16, 24, 20, 22, 19], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/orbit.jpg" },
+        { key: "glow", name: "LYRA | Glow", status: "online", requests: 0, share: "0%", bars: [15, 21, 19, 27, 23, 29, 24], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/glow.jpg" },
+        { key: "spark", name: "LYRA | Spark", status: "online", requests: 0, share: "0%", bars: [14, 20, 26, 22, 18, 25, 21], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/spark.jpg" },
+        { key: "cosmos", name: "LYRA | Cosmos", status: "online", requests: 0, share: "0%", bars: [17, 19, 23, 28, 24, 31, 27], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/cosmos.jpg" }
       ]
     });
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // Застосування конфігу
+    // Застосування UI_CONFIG
     document.getElementById("ownerRole").textContent = UI_CONFIG.ownerRole;
     document.getElementById("violatorsChip").textContent = UI_CONFIG.violatorsLabel;
     document.getElementById("refreshBtn").textContent = UI_CONFIG.updatedLabel;
     document.getElementById("alertsUpdatedLabel").textContent = UI_CONFIG.updatedLabel;
     document.getElementById("walletUpdatedLabel").textContent = UI_CONFIG.updatedLabel;
+
+    const apiMount = document.getElementById("apiSettingsMount");
+    if (UI_CONFIG.showApiSettings) {
+      apiMount.classList.remove("hidden");
+    } else {
+      apiMount.remove();
+    }
 
     if (tg?.initDataUnsafe?.user) {
       const u = tg.initDataUnsafe.user;
@@ -369,17 +385,24 @@
       document.getElementById("walletUpdatedLabel").textContent = label;
     });
 
-    // Список ботів і модалка статистики
+    // Боти та детальна модалка
     const botsList = document.getElementById("botsList");
     const modal = document.getElementById("botModal");
     const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
 
     function openBotModal(bot) {
+      const totalBars = bot.bars.reduce((a, b) => a + b, 0);
+      const avg = Math.round(totalBars / bot.bars.length);
+      const peakIdx = bot.bars.indexOf(Math.max(...bot.bars));
+
       document.getElementById("modalBotAvatar").src = bot.avatar;
       document.getElementById("modalBotName").textContent = bot.name;
-      document.getElementById("modalBotKey").textContent = `API key: ${bot.key}`;
+      document.getElementById("modalBotMeta").textContent = `${bot.key} · ${bot.status}`;
       document.getElementById("modalRequests").textContent = String(bot.requests);
       document.getElementById("modalShare").textContent = bot.share;
+      document.getElementById("modalAvg").textContent = String(avg);
+      document.getElementById("modalPeak").textContent = `${dayNames[peakIdx]} (${bot.bars[peakIdx]})`;
+
       document.getElementById("modalDays").innerHTML = bot.bars.map((h, i) => `
         <div>
           <div class="day-bar"><i style="height:${Math.max(12, Math.min(100, h * 2))}%"></i></div>
@@ -410,10 +433,10 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
 
-    // Збереження обкладинки в IndexedDB (з фолбеком у localStorage)
-    const DB_NAME = "lyra_assistant_db";
+    // Збереження обкладинки в IndexedDB + фолбек localStorage
+    const DB_NAME = "lyra_assistant_v2_db";
     const STORE_NAME = "covers";
-    const COVER_KEY = "owner_cover";
+    const COVER_KEY = "owner_cover_v2";
 
     function openCoverDb() {
       return new Promise((resolve, reject) => {
@@ -430,9 +453,8 @@
         const db = await openCoverDb();
         const tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).put(dataUrl, COVER_KEY);
-      } catch (_) {
-        try { localStorage.setItem(COVER_KEY, dataUrl); } catch (_) {}
-      }
+      } catch (_) {}
+      try { localStorage.setItem(COVER_KEY, dataUrl); } catch (_) {}
     }
 
     async function loadCover() {
@@ -470,18 +492,35 @@
       }
     }
 
+    function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const coverInput = document.getElementById("coverInput");
     document.getElementById("openCoverBtn").addEventListener("click", () => coverInput.click());
-    coverInput.addEventListener("change", () => {
+    coverInput.addEventListener("change", async () => {
       const file = coverInput.files && coverInput.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = String(reader.result || "");
-        applyCover(dataUrl);
-        await saveCover(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await compressImageFile(file);
+      applyCover(dataUrl);
+      await saveCover(dataUrl);
     });
 
     document.getElementById("clearCoverBtn").addEventListener("click", async () => {
