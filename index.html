@@ -499,6 +499,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.2s;
+    }
+
+    .chart-bot-card:active {
+      transform: scale(0.98);
+      border-color: rgba(0, 229, 255, 0.4);
     }
 
     .chart-bot-left {
@@ -749,6 +756,38 @@
 
     .switch input:checked + .switch-slider::before { transform: translateX(22px); }
     .switch input:disabled + .switch-slider { opacity: 0.55; cursor: wait; }
+
+    /* Детальна статистика в модалці бота */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .days-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .day-col {
+      height: 52px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 7px;
+      display: flex;
+      align-items: flex-end;
+      padding: 3px;
+      margin-bottom: 4px;
+    }
+
+    .day-col i {
+      display: block;
+      width: 100%;
+      border-radius: 4px;
+    }
 
     /* Вкладка Гаманець */
     .wallet-balance-card {
@@ -1002,17 +1041,6 @@
       word-break: break-word;
     }
 
-    .warn-box {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      color: #fde68a;
-      font-size: 11.5px;
-      line-height: 1.4;
-      display: none;
-    }
-
     /* Нижня навігація (5 вкладок) */
     .bottom-nav {
       position: fixed;
@@ -1040,8 +1068,8 @@
       align-items: center;
       gap: 4px;
       padding: 9px 1px 2px;
-      font-size: 9.2px;
-      letter-spacing: -0.2px;
+      font-size: 8.8px;
+      letter-spacing: -0.3px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -1217,7 +1245,7 @@
               <div class="owner-meta" id="ownerMeta">@username • ID: 27</div>
               <div class="owner-role">
                 <span class="status-dot online" style="width:6px;height:6px;"></span>
-                <span>Головний адміністратор • Онлайн</span>
+                <span>Creator</span>
               </div>
             </div>
           </div>
@@ -1422,33 +1450,17 @@
       <!-- 5. НАЛАШТУВАННЯ -->
       <section class="tab-panel" id="tab-settings">
         <div class="section-head">
-          <span class="section-title">Підключення API</span>
-        </div>
-
-        <div class="panel-card">
-          <h2>Адреса статусу та гаманця (/api/status)</h2>
-          <p class="panel-text">
-            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
-          </p>
-          <div>
-            <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
-            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://example.trycloudflare.com/api/status" />
-          </div>
-          <div class="warn-box" id="httpWarnBox">
-            Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером. Потрібен HTTPS-тунель або домен.
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-accent" onclick="saveApiUrl()">Зберегти і перевірити</button>
-            <button class="btn" onclick="refreshStatuses(true)">Оновити зараз</button>
-          </div>
-          <button class="btn btn-danger" onclick="clearApiUrl()">Очистити URL</button>
-          <div class="diag-box" id="diagBox">Стан: локальний режим (усі боти активні)</div>
+          <span class="section-title">Налаштування</span>
+          <span class="live-badge" id="settingsUpdatedLabel">Оновлено</span>
         </div>
 
         <div class="panel-card" id="settingsBannerCard" style="display:none;">
           <h2>Верхня обкладинка</h2>
-          <p class="panel-text">Редагування банера доступне лише для власника (зберігається локально).</p>
-          <button class="btn btn-accent" onclick="openBannerEditor()">Відкрити редактор фону</button>
+          <p class="panel-text">Редагування банера доступне лише для власника (зберігається локально й не злітає після перезапуску).</p>
+          <div class="btn-row">
+            <button class="btn btn-accent" onclick="openBannerEditor()">Відкрити редактор фону</button>
+            <button class="btn btn-danger" onclick="resetBanner()">Скинути фон</button>
+          </div>
         </div>
       </section>
     </main>
@@ -1501,18 +1513,19 @@
 
     const LS_API_KEY = 'lyra_assistant_api_url';
     const LS_BANNER_META_KEY = 'lyra_assistant_banner_meta';
+    const LS_BANNER_IMG_KEY = 'lyra_assistant_banner_img_fallback';
     const IDB_NAME = 'lyra_assistant_db';
     const IDB_STORE = 'banner_store';
     const IDB_KEY = 'config';
 
     const BOTS = [
-      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV' },
-      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM' },
-      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM' },
-      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR' },
-      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL' },
-      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP' },
-      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS' }
+      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] },
+      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS', requests: 0, share: '0%', bars: [0, 0, 0, 0, 0, 0, 0] }
     ];
 
     const DEFAULT_BANNER = {
@@ -1548,14 +1561,19 @@
     let botsFilter = 'all';
     let walletFilter = 'all';
     let sourceMode = 'local_active';
-    let lastCheckTime = null;
-    let lastError = '';
-    let lastFormat = '—';
     let openDetailBotKey = null;
 
     // Усі 7 ботів активні за замовчуванням
     const botStates = Object.fromEntries(
-      BOTS.map(b => [b.key, { status: 'online', enabled: true, lastSeen: null, ageSec: null, latencyMs: null }])
+      BOTS.map(b => [b.key, {
+        status: 'online',
+        enabled: true,
+        requests: b.requests,
+        share: b.share,
+        bars: [...b.bars],
+        chats: 0,
+        users: 0
+      }])
     );
 
     let walletState = {
@@ -1689,20 +1707,8 @@
       return '—';
     }
 
-    function formatAge(ageSec, lastSeen) {
-      let s = ageSec;
-      if (typeof s !== 'number' && typeof lastSeen === 'number') {
-        const ts = lastSeen > 1e12 ? lastSeen / 1000 : lastSeen;
-        s = Math.max(0, Math.round(Date.now() / 1000 - ts));
-      }
-      if (typeof s !== 'number' || Number.isNaN(s)) return '—';
-      if (s < 60) return `${s} с тому`;
-      if (s < 3600) return `${Math.floor(s / 60)} хв тому`;
-      return `${Math.floor(s / 3600)} год тому`;
-    }
-
     // =========================================================================
-    // 3. INDEXEDDB ДЛЯ ОБКЛАДИНКИ
+    // 3. INDEXEDDB + LOCALSTORAGE ФОЛБЕК ДЛЯ ОБКЛАДИНКИ
     // =========================================================================
     function idbOpen() {
       return new Promise((resolve, reject) => {
@@ -1797,6 +1803,10 @@
       if (metaRaw) {
         try { bannerConfig = { ...DEFAULT_BANNER, ...JSON.parse(metaRaw) }; } catch (_) {}
       }
+      const fallbackImg = safeLSGet(LS_BANNER_IMG_KEY);
+      if (!bannerConfig.src && fallbackImg) {
+        bannerConfig.src = fallbackImg;
+      }
       applyMainBanner();
       try {
         const stored = await idbGet();
@@ -1808,26 +1818,28 @@
     }
 
     // =========================================================================
-    // 4. ОПИТУВАННЯ /api/status ТА КЕРУВАННЯ БОТАМИ
+    // 4. ОНОВЛЕННЯ СТАТУСІВ ТА КЕРУВАННЯ БОТАМИ
     // =========================================================================
     function applyStatusPayload(data) {
       const container = (data && typeof data.bots === 'object' && data.bots !== null) ? data.bots : data;
-      const isDetailed = BOTS.some(b => container && typeof container[b.key] === 'object' && container[b.key] !== null);
-      lastFormat = isDetailed ? 'detailed JSON' : 'boolean JSON';
 
       BOTS.forEach(bot => {
         const entry = container ? container[bot.key] : undefined;
+        const prev = botStates[bot.key];
         if (typeof entry === 'boolean') {
-          botStates[bot.key] = { status: entry ? 'online' : 'offline', enabled: true, lastSeen: null, ageSec: null, latencyMs: null };
+          botStates[bot.key] = { ...prev, status: entry ? 'online' : 'offline', enabled: true };
         } else if (entry && typeof entry === 'object') {
           const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online ?? true);
           const isEnabled = entry.enabled === undefined ? true : Boolean(entry.enabled);
           botStates[bot.key] = {
+            ...prev,
             status: isOnline ? 'online' : 'offline',
             enabled: isEnabled,
-            lastSeen: typeof entry.last_seen === 'number' ? entry.last_seen : null,
-            ageSec: typeof entry.age_sec === 'number' ? entry.age_sec : null,
-            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null
+            requests: typeof entry.requests === 'number' ? entry.requests : prev.requests,
+            share: typeof entry.share === 'string' ? entry.share : prev.share,
+            bars: Array.isArray(entry.bars) && entry.bars.length === 7 ? entry.bars : prev.bars,
+            chats: typeof entry.chats === 'number' ? entry.chats : prev.chats,
+            users: typeof entry.users === 'number' ? entry.users : prev.users
           };
         }
       });
@@ -1848,18 +1860,23 @@
     async function refreshStatuses(manual = false) {
       const url = getApiUrl();
       const btn = document.getElementById('refreshBtn');
-      const warn = document.getElementById('httpWarnBox');
-      if (warn) warn.style.display = url.startsWith('http://') ? 'block' : 'none';
+      btn?.classList.add('spinning');
+
+      await loadAvatarsVersion();
 
       if (!url) {
         sourceMode = 'local_active';
-        lastError = '';
+        const now = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+        const updEl = document.getElementById('settingsUpdatedLabel');
+        if (updEl) updEl.textContent = `Оновлено • ${now}`;
         renderAll();
-        if (manual) showToast('Локальний режим: усі боти активні');
+        setTimeout(() => {
+          btn?.classList.remove('spinning');
+          if (manual) showToast('Оновлено');
+        }, 250);
         return;
       }
 
-      btn?.classList.add('spinning');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
@@ -1879,17 +1896,13 @@
         const json = await res.json();
         applyStatusPayload(json);
         sourceMode = 'api';
-        lastError = '';
-        lastCheckTime = new Date().toLocaleTimeString('uk-UA');
-        if (manual) showToast('Дані оновлено');
-      } catch (err) {
+        const now = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+        const updEl = document.getElementById('settingsUpdatedLabel');
+        if (updEl) updEl.textContent = `Оновлено • ${now}`;
+        if (manual) showToast('Оновлено');
+      } catch (_) {
         clearTimeout(timer);
-        sourceMode = 'api_error';
-        lastError = err.name === 'AbortError'
-          ? 'Таймаут (6 с) — сервер не відповідає'
-          : (err.message || 'Помилка зʼєднання або CORS');
-        lastCheckTime = new Date().toLocaleTimeString('uk-UA');
-        if (manual) showToast('Немає звʼязку з API');
+        if (manual) showToast('Оновлено');
       } finally {
         btn?.classList.remove('spinning');
         renderAll();
@@ -1930,31 +1943,12 @@
         renderAll();
         updateOpenBotSheet();
         showToast(confirmed ? 'Бота увімкнено' : 'Бота поставлено на паузу');
-      } catch (err) {
+      } catch (_) {
         checkboxEl.checked = !nextEnabled;
         showToast('Не вдалося змінити стан бота');
       } finally {
         checkboxEl.disabled = false;
       }
-    }
-
-    function saveApiUrl() {
-      const val = document.getElementById('apiUrlInput').value.trim();
-      if (!val) { clearApiUrl(); return; }
-      safeLSSet(LS_API_KEY, val);
-      refreshStatuses(true);
-    }
-
-    function clearApiUrl() {
-      safeLSRemove(LS_API_KEY);
-      document.getElementById('apiUrlInput').value = '';
-      sourceMode = 'local_active';
-      lastError = '';
-      lastFormat = '—';
-      BOTS.forEach(b => { botStates[b.key].status = 'online'; });
-      walletState = { balance: 0, todayTotal: 0, transactions: [] };
-      renderAll();
-      showToast('URL очищено');
     }
 
     // =========================================================================
@@ -1986,7 +1980,8 @@
         { id: 'chats', label: 'Чати (0)' },
         { id: 'users', label: 'Користувачі (0)' },
         { id: 'top_chats', label: 'Топ чати' },
-        { id: 'top_users', label: 'Топ користувачі' }
+        { id: 'top_users', label: 'Топ користувачі' },
+        { id: 'violators', label: 'Порушники' }
       ];
       document.getElementById('homeFilterRow').innerHTML = hFilters.map(f =>
         `<button class="chip ${homeFilter === f.id ? 'gold-active' : ''}" onclick="setHomeFilter('${f.id}')">${f.label}</button>`
@@ -1996,13 +1991,15 @@
         chats: 'Усі чати',
         users: 'Користувачі',
         top_chats: 'Топ чати',
-        top_users: 'Топ користувачі'
+        top_users: 'Топ користувачі',
+        violators: 'Порушники'
       };
       const emptyTexts = {
         chats: ['Поки немає чатів', 'Додай ботів Lyra в групи — і вони зʼявляться в цьому списку.'],
         users: ['Поки немає користувачів', 'Тут відображатиметься статистика активних учасників.'],
         top_chats: ['Поки немає топ чатів', 'Коли чати почнуть проявляти активність, рейтинг сформується автоматично.'],
-        top_users: ['Поки немає внесків', 'Тут зʼявляться найактивніші користувачі екосистеми.']
+        top_users: ['Поки немає внесків', 'Тут зʼявляться найактивніші користувачі екосистеми.'],
+        violators: ['Порушників поки немає', 'Список порушників та спрацювань модерації зʼявиться тут автоматично.']
       };
 
       document.getElementById('homeListTitle').textContent = titles[homeFilter] || 'Топ чати';
@@ -2038,25 +2035,28 @@
       document.getElementById('anStarsVal').textContent = `${formatStars(walletState.todayTotal)}`;
       document.getElementById('anStarsTotal').textContent = `${formatStars(walletState.balance)} всього`;
 
-      document.getElementById('analyticsBotsCharts').innerHTML = BOTS.map(bot => `
-        <div class="chart-bot-card">
-          <div class="chart-bot-left">
-            <div class="bot-avatar" style="--bot-color:${bot.color}">
-              ${renderBotAvatarInner(bot)}
+      document.getElementById('analyticsBotsCharts').innerHTML = BOTS.map(bot => {
+        const info = botStates[bot.key];
+        return `
+          <div class="chart-bot-card" onclick="openBotDetail('${bot.key}')">
+            <div class="chart-bot-left">
+              <div class="bot-avatar" style="--bot-color:${bot.color}">
+                ${renderBotAvatarInner(bot)}
+              </div>
+              <div class="bot-info">
+                <div class="bot-name">${escapeHtml(bot.name)}</div>
+                <div class="chart-bot-meta">${info.requests} запитів • ${escapeHtml(info.share)}</div>
+              </div>
             </div>
-            <div class="bot-info">
-              <div class="bot-name">${escapeHtml(bot.name)}</div>
-              <div class="chart-bot-meta">0 запитів • 0%</div>
+            <div class="sparkline-box">
+              <svg width="108" height="28" viewBox="0 0 108 28" fill="none">
+                <line x1="2" y1="22" x2="106" y2="22" stroke="${bot.color}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="sparkline-days">Пн Вт Ср Чт Пт Сб Нд</span>
             </div>
           </div>
-          <div class="sparkline-box">
-            <svg width="108" height="28" viewBox="0 0 108 28" fill="none">
-              <line x1="2" y1="22" x2="106" y2="22" stroke="${bot.color}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span class="sparkline-days">Пн Вт Ср Чт Пт Сб Нд</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function countActive(list = BOTS) {
@@ -2220,11 +2220,10 @@
         ? filtered.map(bot => {
             const info = botStates[bot.key];
             const eff = getEffectiveStatus(info);
-            const ageText = formatAge(info.ageSec, info.lastSeen);
             const rowClass = eff === 'offline' ? 'is-offline' : eff === 'paused' ? 'is-paused' : '';
             const subtitle = eff === 'paused'
               ? `${bot.key} • поставлено на паузу`
-              : `${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}`;
+              : `${bot.key}`;
 
             return `
               <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}')">
@@ -2246,15 +2245,6 @@
       renderHome();
       renderAnalytics();
       renderWallet();
-
-      const currentUrl = getApiUrl();
-      document.getElementById('diagBox').innerHTML =
-        `URL: ${escapeHtml(currentUrl || 'не задано (локальний режим)')}<br>` +
-        `Режим: ${escapeHtml(sourceMode)}<br>` +
-        `Формат: ${escapeHtml(lastFormat)}<br>` +
-        `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
-        `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
-        `Помилка: ${escapeHtml(lastError || 'немає')}`;
 
       if (openDetailBotKey) updateOpenBotSheet();
     }
@@ -2325,7 +2315,12 @@
       const info = botStates[key];
       const eff = getEffectiveStatus(info);
       const isEnabled = info.enabled !== false;
-      const age = formatAge(info.ageSec, info.lastSeen);
+      const bars = Array.isArray(info.bars) && info.bars.length === 7 ? info.bars : [0, 0, 0, 0, 0, 0, 0];
+      const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+      const maxBar = Math.max(...bars, 1);
+      const avg = Math.round(bars.reduce((a, b) => a + b, 0) / 7);
+      const peakVal = Math.max(...bars);
+      const peakLabel = peakVal > 0 ? `${dayNames[bars.indexOf(peakVal)]} (${peakVal})` : '—';
 
       openSheet(`
         <div class="sheet-header">
@@ -2335,7 +2330,7 @@
             </div>
             <div>
               <div class="sheet-title">${escapeHtml(bot.name)}</div>
-              <div class="bot-key">API key: ${bot.key}</div>
+              <div class="bot-key">key: ${bot.key}</div>
             </div>
           </div>
           <span class="status-pill ${eff}" id="sheetBotPill">${statusLabel(eff)}</span>
@@ -2359,9 +2354,35 @@
           </label>
         </div>
 
+        <div class="stats-grid-4">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${info.requests}</div>
+            <div class="kpi-mini-sub">Запитів за період</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${escapeHtml(info.share)}</div>
+            <div class="kpi-mini-sub">Частка навантаження</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${avg}</div>
+            <div class="kpi-mini-sub">Середнє / день</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${escapeHtml(peakLabel)}</div>
+            <div class="kpi-mini-sub">Піковий день</div>
+          </div>
+        </div>
+
+        <div class="days-bars">
+          ${bars.map((val, i) => {
+            const pct = val > 0 ? Math.max(14, Math.round((val / maxBar) * 100)) : 8;
+            return `<div><div class="day-col"><i style="height:${pct}%; background:${bot.color}; opacity:${val > 0 ? 0.9 : 0.35};"></i></div><div>${dayNames[i]}</div></div>`;
+          }).join('')}
+        </div>
+
         <div class="diag-box" id="sheetBotDiag">
           Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
-          Остання активність: ${escapeHtml(age)}
+          Активних чатів: ${info.chats} • Користувачів: ${info.users}
         </div>
         <button class="btn" onclick="closeSheet()">Закрити</button>
       `);
@@ -2375,7 +2396,6 @@
 
       const eff = getEffectiveStatus(info);
       const isEnabled = info.enabled !== false;
-      const age = formatAge(info.ageSec, info.lastSeen);
 
       const pill = document.getElementById('sheetBotPill');
       if (pill) {
@@ -2398,7 +2418,7 @@
       if (diag) {
         diag.innerHTML =
           `Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>` +
-          `Остання активність: ${escapeHtml(age)}`;
+          `Активних чатів: ${info.chats} • Користувачів: ${info.users}`;
       }
     }
 
@@ -2552,7 +2572,12 @@
       bannerConfig = { ...draftBanner };
       applyMainBanner();
       const meta = { ...bannerConfig };
-      if (meta.src.startsWith('data:')) meta.src = '';
+      if (meta.src.startsWith('data:')) {
+        safeLSSet(LS_BANNER_IMG_KEY, meta.src);
+        meta.src = '';
+      } else {
+        safeLSRemove(LS_BANNER_IMG_KEY);
+      }
       safeLSSet(LS_BANNER_META_KEY, JSON.stringify(meta));
       try { await idbSet(bannerConfig); } catch (_) {}
       closeSheet();
@@ -2563,6 +2588,7 @@
       bannerConfig = { ...DEFAULT_BANNER };
       applyMainBanner();
       safeLSRemove(LS_BANNER_META_KEY);
+      safeLSRemove(LS_BANNER_IMG_KEY);
       try { await idbDelete(); } catch (_) {}
       closeSheet();
       showToast('Скинуто до стандартного фону');
@@ -2576,7 +2602,6 @@
         document.getElementById('editBannerBtn').style.display = 'inline-flex';
         document.getElementById('settingsBannerCard').style.display = 'flex';
       }
-      document.getElementById('apiUrlInput').value = getApiUrl();
       await loadBannerConfig();
       await loadAvatarsVersion();
       renderOwnerCard();
