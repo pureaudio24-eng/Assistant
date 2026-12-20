@@ -1,0 +1,44 @@
+name: Sync Bot Avatars
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run avatar sync
+        env:
+          TOKEN_OVERDRIVE: ${{ secrets.TOKEN_OVERDRIVE }}
+          TOKEN_CHAT_MANAGER: ${{ secrets.TOKEN_CHAT_MANAGER }}
+          TOKEN_EMERALD: ${{ secrets.TOKEN_EMERALD }}
+          TOKEN_ORBIT: ${{ secrets.TOKEN_ORBIT }}
+          TOKEN_GLOW: ${{ secrets.TOKEN_GLOW }}
+          TOKEN_SPARK: ${{ secrets.TOKEN_SPARK }}
+          TOKEN_COSMOS: ${{ secrets.TOKEN_COSMOS }}
+        run: python sync_avatars.py
+
+      - name: Commit and push updated avatars
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add avatars/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync bot avatars from Telegram"
+            git push
+          else
+            echo "No avatar changes to commit."
+          fi
