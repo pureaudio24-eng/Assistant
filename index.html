@@ -234,91 +234,30 @@
       color: #cbd5e1;
     }
 
-    /* Кабінет власника на головній */
-    .owner-card {
-      padding: 13px 14px;
+    /* Порожня головна */
+    .empty-home {
+      margin-top: 8px;
+      padding: 36px 18px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: linear-gradient(180deg, rgba(22, 27, 40, 0.96), rgba(15, 19, 29, 0.98));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .owner-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .owner-avatar {
-      position: relative;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 2px solid var(--cyan);
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 92, 246, 0.22));
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-      overflow: hidden;
-    }
-
-    .owner-avatar img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    .owner-info { min-width: 0; }
-    .owner-name { font-size: 15.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .owner-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .owner-role { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #34d399; margin-top: 4px; font-weight: 700; }
-
-    .root-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      background: rgba(245, 185, 66, 0.12);
-      color: var(--gold-soft);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .kpi-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .kpi-mini {
-      padding: 10px 9px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      background: rgba(20, 24, 34, 0.55);
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      gap: 6px;
     }
 
-    .kpi-mini-val { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi-mini-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-home-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .empty-home-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
     /* Фільтри */
     .filter-row {
@@ -507,8 +446,13 @@
       color: var(--muted);
     }
 
-    .control-sub.is-on { color: #34d399; }
-    .control-sub.is-off { color: var(--gold-soft); }
+    .control-sub.is-on {
+      color: #34d399;
+    }
+
+    .control-sub.is-off {
+      color: var(--gold-soft);
+    }
 
     .switch {
       position: relative;
@@ -518,7 +462,11 @@
       flex-shrink: 0;
     }
 
-    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
 
     .switch-slider {
       position: absolute;
@@ -549,8 +497,14 @@
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
     }
 
-    .switch input:checked + .switch-slider::before { transform: translateX(22px); }
-    .switch input:disabled + .switch-slider { opacity: 0.55; cursor: wait; }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(22px);
+    }
+
+    .switch input:disabled + .switch-slider {
+      opacity: 0.55;
+      cursor: wait;
+    }
 
     /* Вкладка Гаманець */
     .wallet-balance-card {
@@ -599,7 +553,10 @@
       gap: 4px;
     }
 
-    .today-plus { color: #34d399; font-weight: 700; }
+    .today-plus {
+      color: #34d399;
+      font-weight: 700;
+    }
 
     .withdraw-btn {
       padding: 9px 18px;
@@ -614,9 +571,16 @@
       transition: transform 0.14s, background 0.2s;
     }
 
-    .withdraw-btn:active { transform: scale(0.95); background: rgba(245, 185, 66, 0.24); }
+    .withdraw-btn:active {
+      transform: scale(0.95);
+      background: rgba(245, 185, 66, 0.24);
+    }
 
-    .wallet-groups { display: flex; flex-direction: column; gap: 10px; }
+    .wallet-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
     .wallet-group-card {
       border-radius: 15px;
@@ -634,7 +598,12 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .wallet-group-bot { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .wallet-group-bot {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
 
     .wallet-bot-badge {
       position: relative;
@@ -654,9 +623,27 @@
       box-shadow: 0 0 10px color-mix(in srgb, var(--bot-color, #38bdf8) 40%, transparent);
     }
 
-    .wallet-group-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wallet-group-meta { font-size: 12px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
-    .wallet-group-sum { color: var(--gold); font-weight: 700; }
+    .wallet-group-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wallet-group-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wallet-group-sum {
+      color: var(--gold);
+      font-weight: 700;
+    }
 
     .tx-row {
       display: flex;
@@ -667,8 +654,16 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.045);
     }
 
-    .tx-row:last-child { border-bottom: none; }
-    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
 
     .tx-avatar {
       position: relative;
@@ -687,12 +682,50 @@
       color: #e2e8f0;
     }
 
-    .tx-user-name { font-size: 13px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-decoration-color: rgba(147, 197, 253, 0.45); text-underline-offset: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
-    .tx-user-id { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #94a3b8; }
-    .tx-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 12px; }
-    .tx-amount { color: var(--gold); font-weight: 700; white-space: nowrap; }
-    .tx-cat { color: #cbd5e1; white-space: nowrap; }
-    .tx-time { color: var(--muted); font-size: 11.5px; min-width: 34px; text-align: right; }
+    .tx-user-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      text-decoration: underline;
+      text-decoration-color: rgba(147, 197, 253, 0.45);
+      text-underline-offset: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .tx-user-id {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #94a3b8;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .tx-amount {
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tx-cat {
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .tx-time {
+      color: var(--muted);
+      font-size: 11.5px;
+      min-width: 34px;
+      text-align: right;
+    }
 
     .wallet-empty {
       padding: 26px 16px;
@@ -705,8 +738,17 @@
       gap: 6px;
     }
 
-    .wallet-empty-title { font-size: 13.5px; font-weight: 700; color: #e2e8f0; }
-    .wallet-empty-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .wallet-empty-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .wallet-empty-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
     /* Картки Профіль та Налаштування */
     .panel-card {
@@ -719,8 +761,16 @@
       gap: 10px;
     }
 
-    .panel-card h2 { font-size: 14px; font-weight: 700; }
-    .panel-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .panel-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .panel-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
     .profile-meta {
       font-size: 11px;
@@ -732,7 +782,12 @@
       background: rgba(255, 255, 255, 0.06);
     }
 
-    .badges-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .mini-badge {
       display: inline-flex;
       align-items: center;
@@ -754,7 +809,13 @@
       text-align: center;
     }
 
-    .field-label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; display: block; }
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      display: block;
+    }
 
     .text-input {
       width: 100%;
@@ -767,8 +828,15 @@
       outline: none;
     }
 
-    .text-input:focus { border-color: rgba(0, 229, 255, 0.55); }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .text-input:focus {
+      border-color: rgba(0, 229, 255, 0.55);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
     .btn {
       padding: 10px 12px;
@@ -781,10 +849,26 @@
       cursor: pointer;
     }
 
-    .btn:active { transform: scale(0.97); }
-    .btn-accent { border-color: rgba(0, 229, 255, 0.55); background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 59, 92, 0.24)); }
-    .btn-gold { border-color: rgba(245, 185, 66, 0.5); background: rgba(245, 185, 66, 0.14); color: var(--gold-soft); }
-    .btn-danger { border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-accent {
+      border-color: rgba(0, 229, 255, 0.55);
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 59, 92, 0.24));
+    }
+
+    .btn-gold {
+      border-color: rgba(245, 185, 66, 0.5);
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--gold-soft);
+    }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
 
     .diag-box {
       padding: 10px 12px;
@@ -809,7 +893,7 @@
       display: none;
     }
 
-    /* Нижня навігація (5 вкладок) */
+    /* Нижня навігація (5 вкладок без обрізання тексту) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -843,8 +927,14 @@
       cursor: pointer;
     }
 
-    .nav-btn svg { width: 21px; height: 21px; }
-    .nav-btn.active { color: var(--red); }
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .nav-btn.active {
+      color: var(--red);
+    }
 
     .nav-btn.active::before {
       content: "";
@@ -879,7 +969,9 @@
       justify-content: center;
     }
 
-    .sheet-backdrop.open { display: flex; }
+    .sheet-backdrop.open {
+      display: flex;
+    }
 
     .sheet {
       width: 100%;
@@ -895,9 +987,25 @@
       gap: 12px;
     }
 
-    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); margin: 0 auto 2px; }
-    .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .sheet-title { font-size: 15px; font-weight: 700; }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 2px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
 
     .editor-preview {
       position: relative;
@@ -909,14 +1017,23 @@
       background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.12), #0d0f14 78%);
     }
 
-    .stats-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .days-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 10.5px; color: var(--muted); }
-    .day-col { height: 48px; background: rgba(255, 255, 255, 0.05); border-radius: 7px; display: flex; align-items: flex-end; padding: 3px; }
-    .day-col i { display: block; width: 100%; background: var(--green); border-radius: 4px; }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
-    .slider-row { display: flex; flex-direction: column; gap: 4px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; }
-    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
 
     .toast {
       position: fixed;
@@ -937,7 +1054,10 @@
       white-space: nowrap;
     }
 
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -945,7 +1065,7 @@
     <header class="topbar">
       <div class="top-status" id="topStatus">
         <span class="status-dot" id="topStatusDot"></span>
-        <span id="topStatusText">Оновлено</span>
+        <span id="topStatusText">очікує API</span>
       </div>
       <button class="icon-btn" id="refreshBtn" onclick="refreshStatuses(true)" aria-label="Оновити">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1035,48 +1155,9 @@
     <main class="content">
       <!-- 1. ГОЛОВНА -->
       <section class="tab-panel active" id="tab-home">
-        <div class="section-head">
-          <span class="section-title">Кабінет власника</span>
-        </div>
-
-        <div class="owner-card">
-          <div class="owner-left">
-            <div class="owner-avatar">
-              <span id="ownerInitials">LY</span>
-              <img id="ownerAvatarImg" style="display:none;" alt="Аватар" />
-            </div>
-            <div class="owner-info">
-              <div class="owner-name" id="ownerName">Власник</div>
-              <div class="owner-meta" id="ownerMeta">@username • ID: 9120382455</div>
-              <div class="owner-role">
-                <span class="status-dot online"></span>
-                <span>Creator</span>
-              </div>
-            </div>
-          </div>
-          <div class="root-badge">ROOT / ТВОРЕЦЬ</div>
-        </div>
-
-        <div class="kpi-grid-3">
-          <div class="kpi-mini">
-            <div class="kpi-mini-val" id="homeIncomeVal">+0 ★</div>
-            <div class="kpi-mini-sub">За сьогодні</div>
-          </div>
-          <div class="kpi-mini">
-            <div class="kpi-mini-val" id="homeBotsVal">0 / 7</div>
-            <div class="kpi-mini-sub">Онлайн</div>
-          </div>
-          <div class="kpi-mini">
-            <div class="kpi-mini-val">Захист: On</div>
-            <div class="kpi-mini-sub">Антифлуд · 0%</div>
-          </div>
-        </div>
-
-        <div class="filter-row" id="homeFilterRow">
-          <button class="chip active" type="button" onclick="setHomeFilter(this, 'all')">Усі</button>
-          <button class="chip" type="button" onclick="setHomeFilter(this, 'violators')">Порушники</button>
-          <button class="chip" type="button" onclick="setHomeFilter(this, 'chats')">Чати (0)</button>
-          <button class="chip" type="button" onclick="setHomeFilter(this, 'users')">Користувачі (0)</button>
+        <div class="empty-home">
+          <div class="empty-home-title">Головна сторінка поки порожня</div>
+          <div class="empty-home-sub">Розділ підготовлено для майбутніх блоків</div>
         </div>
       </section>
 
@@ -1084,7 +1165,7 @@
       <section class="tab-panel" id="tab-bots">
         <div class="section-head">
           <span class="section-title">Моніторинг 7 ботів</span>
-          <span class="live-badge" id="botsTabSummary">Оновлено</span>
+          <span class="live-badge" id="botsTabSummary">Очікування API</span>
         </div>
         <div class="filter-row" id="botsFilterRow"></div>
         <div class="bots-list" id="botsFullList"></div>
@@ -1148,24 +1229,28 @@
 
       <!-- 5. НАЛАШТУВАННЯ -->
       <section class="tab-panel" id="tab-settings">
-        <div class="panel-card" id="settingsApiCard" style="display:none;">
+        <div class="section-head">
+          <span class="section-title">Підключення API</span>
+        </div>
+
+        <div class="panel-card">
           <h2>Адреса статусу та гаманця (/api/status)</h2>
           <p class="panel-text">
-            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>).
+            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів, їхніх аватарок і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
           </p>
           <div>
             <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
             <input id="apiUrlInput" class="text-input" type="url" placeholder="https://example.lhr.life/api/status" />
           </div>
           <div class="warn-box" id="httpWarnBox">
-            Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером.
+            Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером. Потрібен HTTPS-тунель або домен.
           </div>
           <div class="btn-row">
             <button class="btn btn-accent" onclick="saveApiUrl()">Зберегти і перевірити</button>
             <button class="btn" onclick="refreshStatuses(true)">Оновити зараз</button>
           </div>
           <button class="btn btn-danger" onclick="clearApiUrl()">Очистити URL</button>
-          <div class="diag-box" id="diagBox">Стан: Оновлено</div>
+          <div class="diag-box" id="diagBox">Стан: URL не задано</div>
         </div>
 
         <div class="panel-card" id="settingsBannerCard" style="display:none;">
@@ -1218,8 +1303,6 @@
     // =========================================================================
     const OWNER_ID = 9120382455;
     const DEFAULT_API_URL = '';
-    const SHOW_API_SETTINGS = false;
-    const SHOW_LAST_ACTIVITY = false;
     const POLL_INTERVAL_MS = 15000;
     const FETCH_TIMEOUT_MS = 6000;
 
@@ -1230,13 +1313,13 @@
     const IDB_KEY = 'config';
 
     const BOTS = [
-      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV', bars: [18, 28, 14, 36, 22, 40, 26] },
-      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM', bars: [20, 22, 30, 25, 19, 34, 28] },
-      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM', bars: [25, 35, 42, 30, 38, 48, 44] },
-      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR', bars: [12, 18, 16, 24, 20, 22, 19] },
-      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL', bars: [15, 21, 19, 27, 23, 29, 24] },
-      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP', bars: [14, 20, 26, 22, 18, 25, 21] },
-      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS', bars: [17, 19, 23, 28, 24, 31, 27] }
+      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV' },
+      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM' },
+      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM' },
+      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR' },
+      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL' },
+      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP' },
+      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS' }
     ];
 
     const DEFAULT_BANNER = {
@@ -1263,19 +1346,19 @@
     const tgUserId = tg?.initDataUnsafe?.user?.id ? Number(tg.initDataUnsafe.user.id) : null;
     const canEditBanner = tgUserId ? tgUserId === OWNER_ID : true;
 
+    // Стан
     let bannerConfig = { ...DEFAULT_BANNER };
     let draftBanner = null;
     let botsFilter = 'all';
-    let homeFilter = 'all';
     let walletFilter = 'all';
-    let sourceMode = 'ready';
+    let sourceMode = 'unconfigured';
     let lastCheckTime = null;
     let lastError = '';
     let lastFormat = '—';
     let openDetailBotKey = null;
 
     const botStates = Object.fromEntries(
-      BOTS.map(b => [b.key, { status: 'online', enabled: true, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
+      BOTS.map(b => [b.key, { status: 'unknown', enabled: true, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
     );
 
     let walletState = {
@@ -1553,6 +1636,15 @@
             latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null,
             avatarUrl: resolveApiAssetUrl(entry.avatar_url)
           };
+        } else {
+          botStates[bot.key] = {
+            status: 'offline',
+            enabled: true,
+            lastSeen: null,
+            ageSec: null,
+            latencyMs: null,
+            avatarUrl: ''
+          };
         }
       });
 
@@ -1593,10 +1685,11 @@
       if (warn) warn.style.display = url.startsWith('http://') ? 'block' : 'none';
 
       if (!url) {
-        sourceMode = 'ready';
+        sourceMode = 'unconfigured';
         lastError = '';
+        setAllBotsStatus('unknown');
         renderAll();
-        if (manual) showToast('Оновлено');
+        if (manual) showToast('Вкажи URL API у «Налаштуваннях»');
         return;
       }
 
@@ -1622,16 +1715,16 @@
         sourceMode = 'api';
         lastError = '';
         lastCheckTime = new Date().toLocaleTimeString('uk-UA');
-        if (manual) showToast('Оновлено');
+        if (manual) showToast('Дані оновлено');
       } catch (err) {
         clearTimeout(timer);
         setAllBotsStatus('offline', true);
-        sourceMode = 'ready';
+        sourceMode = 'api_error';
         lastError = err.name === 'AbortError'
-          ? 'Таймаут (6 с)'
-          : (err.message || 'Помилка зʼєднання');
+          ? 'Таймаут (6 с) — сервер не відповідає'
+          : (err.message || 'Помилка зʼєднання або CORS');
         lastCheckTime = new Date().toLocaleTimeString('uk-UA');
-        if (manual) showToast('Оновлено');
+        if (manual) showToast('Немає звʼязку з API');
       } finally {
         btn?.classList.remove('spinning');
         renderAll();
@@ -1643,10 +1736,8 @@
       const nextEnabled = Boolean(checkboxEl.checked);
 
       if (!toggleUrl || sourceMode !== 'api') {
-        botStates[botKey].enabled = nextEnabled;
-        renderAll();
-        updateOpenBotSheet();
-        showToast(nextEnabled ? 'Бота увімкнено' : 'Бота поставлено на паузу');
+        checkboxEl.checked = !nextEnabled;
+        showToast('Спочатку підключи API у «Налаштуваннях»');
         return;
       }
 
@@ -1684,14 +1775,17 @@
       const val = document.getElementById('apiUrlInput').value.trim();
       if (!val) { clearApiUrl(); return; }
       safeLSSet(LS_API_KEY, val);
+      sourceMode = 'unconfigured';
       refreshStatuses(true);
     }
 
     function clearApiUrl() {
       safeLSRemove(LS_API_KEY);
       document.getElementById('apiUrlInput').value = '';
+      sourceMode = 'unconfigured';
       lastError = '';
       lastFormat = '—';
+      setAllBotsStatus('unknown');
       walletState = { balance: 0, todayTotal: 0, transactions: [] };
       renderAll();
       showToast('URL очищено');
@@ -1715,7 +1809,6 @@
     function renderWallet() {
       document.getElementById('walletBalance').textContent = formatStars(walletState.balance);
       document.getElementById('walletToday').textContent = `+${formatStars(walletState.todayTotal)}`;
-      document.getElementById('homeIncomeVal').textContent = `+${formatStars(walletState.todayTotal)} ★`;
 
       const wFilters = [
         { id: 'all', label: 'Усі' },
@@ -1825,14 +1918,27 @@
       const topStatus = document.getElementById('topStatus');
       const topDot = document.getElementById('topStatusDot');
       const topText = document.getElementById('topStatusText');
-      topStatus.className = 'top-status online';
-      topDot.className = 'status-dot online';
-      topText.textContent = 'Оновлено';
+      topStatus.className = 'top-status';
+      topDot.className = 'status-dot';
 
-      document.getElementById('homeBotsVal').textContent = `${activeCount} / ${total}`;
-      document.getElementById('botsTabSummary').textContent = pausedCount > 0
-        ? `${activeCount} / ${total} • пауза: ${pausedCount}`
-        : `${activeCount} / ${total} онлайн`;
+      if (sourceMode === 'unconfigured') {
+        topText.textContent = 'очікує API';
+      } else if (sourceMode === 'api_error') {
+        topStatus.classList.add('offline');
+        topDot.classList.add('offline');
+        topText.textContent = 'offline';
+      } else {
+        const cls = activeCount === total ? 'online' : (activeCount === 0 && pausedCount === 0) ? 'offline' : 'partial';
+        topStatus.classList.add(cls);
+        topDot.classList.add(cls);
+        topText.textContent = activeCount === total ? 'online' : `online (${activeCount}/${total})`;
+      }
+
+      document.getElementById('botsTabSummary').textContent = sourceMode === 'unconfigured'
+        ? 'Очікування API'
+        : pausedCount > 0
+          ? `${activeCount} / ${total} • пауза: ${pausedCount}`
+          : `${activeCount} / ${total} онлайн`;
 
       const filters = [
         { id: 'all', label: `Усі (${total})` },
@@ -1860,10 +1966,11 @@
         ? filtered.map(bot => {
             const info = botStates[bot.key];
             const eff = getEffectiveStatus(info);
+            const ageText = formatAge(info.ageSec, info.lastSeen);
             const rowClass = eff === 'offline' ? 'is-offline' : eff === 'paused' ? 'is-paused' : '';
             const subtitle = eff === 'paused'
               ? `${bot.key} • поставлено на паузу`
-              : `${bot.key}`;
+              : `${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}`;
 
             return `
               <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}')">
@@ -1887,12 +1994,12 @@
       const mgrActive = countActive(managerBots);
       const ovActive = countActive([overdriveBot]);
 
-      document.getElementById('profileManagerMeta').textContent = `${mgrActive} / 6 онлайн`;
-      document.getElementById('profileOverdriveMeta').textContent = `${ovActive} / 1 онлайн`;
+      document.getElementById('profileManagerMeta').textContent = sourceMode === 'unconfigured' ? '6 ботів' : `${mgrActive} / 6 онлайн`;
+      document.getElementById('profileOverdriveMeta').textContent = sourceMode === 'unconfigured' ? '1 бот' : `${ovActive} / 1 онлайн`;
 
       const badgeHtml = b => {
         const eff = getEffectiveStatus(botStates[b.key]);
-        const dotCls = eff === 'online' ? 'online' : eff === 'paused' ? 'paused' : 'offline';
+        const dotCls = eff === 'online' ? 'online' : eff === 'paused' ? 'paused' : eff === 'offline' ? 'offline' : '';
         return `<span class="mini-badge"><span class="status-dot ${dotCls}"></span>${escapeHtml(b.name.replace('LYRA | ', ''))}</span>`;
       };
       document.getElementById('profileManagerBadges').innerHTML = managerBots.map(badgeHtml).join('');
@@ -1900,30 +2007,20 @@
 
       renderWallet();
 
-      const diagBox = document.getElementById('diagBox');
-      if (diagBox) {
-        const currentUrl = getApiUrl();
-        const loadedBotAvatars = BOTS.filter(b => Boolean(botStates[b.key]?.avatarUrl)).length;
-        diagBox.innerHTML =
-          `URL: ${escapeHtml(currentUrl || 'не задано')}<br>` +
-          `Режим: ${escapeHtml(sourceMode)}<br>` +
-          `Формат: ${escapeHtml(lastFormat)}<br>` +
-          `Аватарок ботів: ${loadedBotAvatars} / ${total}<br>` +
-          `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
-          `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
-          `Помилка: ${escapeHtml(lastError || 'немає')}`;
-      }
+      const currentUrl = getApiUrl();
+      const loadedBotAvatars = BOTS.filter(b => Boolean(botStates[b.key]?.avatarUrl)).length;
+      document.getElementById('diagBox').innerHTML =
+        `URL: ${escapeHtml(currentUrl || 'не задано')}<br>` +
+        `Режим: ${escapeHtml(sourceMode)}<br>` +
+        `Формат: ${escapeHtml(lastFormat)}<br>` +
+        `Аватарок ботів: ${loadedBotAvatars} / ${total}<br>` +
+        `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
+        `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
+        `Помилка: ${escapeHtml(lastError || 'немає')}`;
 
       if (openDetailBotKey) {
         updateOpenBotSheet();
       }
-    }
-
-    function setHomeFilter(btn, f) {
-      haptic('light');
-      homeFilter = f;
-      document.querySelectorAll('#homeFilterRow .chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
     }
 
     function setBotsFilter(f) {
@@ -1999,10 +2096,7 @@
       const eff = getEffectiveStatus(info);
       const isEnabled = info.enabled !== false;
       const age = formatAge(info.ageSec, info.lastSeen);
-      const bars = bot.bars || [20, 24, 22, 28, 26, 32, 30];
-      const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
-      const avg = Math.round(bars.reduce((a, b) => a + b, 0) / bars.length);
-      const peakIdx = bars.indexOf(Math.max(...bars));
+      const canToggle = sourceMode === 'api';
 
       openSheet(`
         <div class="sheet-header">
@@ -2030,24 +2124,17 @@
               type="checkbox"
               id="sheetBotToggle"
               ${isEnabled ? 'checked' : ''}
+              ${canToggle ? '' : 'disabled'}
               onchange="toggleBotEnabled('${bot.key}', this)"
             />
             <span class="switch-slider"></span>
           </label>
         </div>
 
-        <div class="stats-grid-4">
-          <div class="kpi-mini"><div class="kpi-mini-val">${avg}</div><div class="kpi-mini-sub">Середнє / день</div></div>
-          <div class="kpi-mini"><div class="kpi-mini-val">${dayNames[peakIdx]} (${bars[peakIdx]})</div><div class="kpi-mini-sub">Піковий день</div></div>
-        </div>
-
-        <div class="days-bars">
-          ${bars.map((h, i) => `<div><div class="day-col"><i style="height:${Math.max(15, Math.min(100, h * 2))}%"></i></div><div>${dayNames[i]}</div></div>`).join('')}
-        </div>
-
         <div class="diag-box" id="sheetBotDiag">
           Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
-          Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}${SHOW_LAST_ACTIVITY ? `<br>Остання активність: ${escapeHtml(age)}` : ''}
+          Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>
+          Остання активність: ${escapeHtml(age)}
         </div>
         <button class="btn" onclick="closeSheet()">Закрити</button>
       `);
@@ -2080,14 +2167,15 @@
       const toggle = document.getElementById('sheetBotToggle');
       if (toggle && !toggle.disabled) {
         toggle.checked = isEnabled;
+        toggle.disabled = sourceMode !== 'api';
       }
 
       const diag = document.getElementById('sheetBotDiag');
       if (diag) {
         diag.innerHTML =
           `Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>` +
-          `Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}` +
-          (SHOW_LAST_ACTIVITY ? `<br>Остання активність: ${escapeHtml(age)}` : '');
+          `Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>` +
+          `Остання активність: ${escapeHtml(age)}`;
       }
     }
 
@@ -2265,18 +2353,6 @@
         document.getElementById('editBannerBtn').style.display = 'inline-flex';
         document.getElementById('settingsBannerCard').style.display = 'flex';
       }
-      if (SHOW_API_SETTINGS) {
-        document.getElementById('settingsApiCard').style.display = 'flex';
-      }
-
-      const tgUser = tg?.initDataUnsafe?.user;
-      if (tgUser) {
-        const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Власник';
-        document.getElementById('ownerName').textContent = fullName;
-        document.getElementById('ownerMeta').textContent = `${tgUser.username ? '@' + tgUser.username + ' • ' : ''}ID: ${tgUser.id}`;
-        document.getElementById('ownerInitials').textContent = getInitials(fullName);
-      }
-
       document.getElementById('apiUrlInput').value = getApiUrl();
       await loadBannerConfig();
       renderAll();
