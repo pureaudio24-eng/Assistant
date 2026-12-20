@@ -7,316 +7,666 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0d12;
-      --panel: #131722;
-      --panel-2: #181d2b;
-      --border: rgba(255,255,255,0.08);
-      --text: #eef2f7;
-      --muted: #8f9bb3;
-      --accent: #22c55e;
-      --accent-soft: rgba(34,197,94,0.14);
+      --bg: #0d0f14;
+      --card: rgba(20, 24, 34, 0.92);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --red: #ff3b5c;
+      --green: #10b981;
       --gold: #f5b942;
-      --radius: 16px;
+      --gold-soft: #fde68a;
+      --offline: #ef4444;
+      --unknown: #64748b;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      background-color: var(--bg);
       background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 22px 22px;
-      padding-bottom: 86px;
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 28px 28px;
+      padding-bottom: 84px;
     }
 
-    .app { max-width: 540px; margin: 0 auto; padding: 14px; }
+    button, input { font-family: inherit; }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
 
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(19,23,34,0.92); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 10px 14px; position: sticky; top: 10px; z-index: 20;
-      backdrop-filter: blur(10px);
-    }
-    .status-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: #9be7b5; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-    .refresh-btn {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 12px; font-size: 12px; cursor: pointer;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .cover {
-      margin-top: 12px; position: relative; height: 156px; border-radius: 20px;
-      overflow: hidden; border: 1px solid var(--border);
-      background: radial-gradient(circle at 20% 20%, rgba(34,197,94,0.22), transparent 55%),
-                  radial-gradient(circle at 80% 80%, rgba(56,189,248,0.18), transparent 55%),
-                  #10141f;
-      display: flex; align-items: center; justify-content: center; text-align: center;
+    .top-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94a3b8;
     }
-    .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
-    .cover.has-img img { display: block; }
-    .cover::after { content: ""; position: absolute; inset: 0; background: rgba(9,12,18,0.45); }
-    .cover-content { position: relative; z-index: 2; }
-    .cover-title { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
-    .cover-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; margin-top: 4px; }
+
+    .top-status.online { color: #34d399; }
+    .top-status.partial { color: var(--gold); }
+    .top-status.offline { color: #f87171; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--unknown);
+    }
+
+    .status-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    }
+
+    .status-dot.offline {
+      background: var(--offline);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+    }
+
+    .status-dot.partial,
+    .status-dot.paused {
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 185, 66, 0.75);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .banner-wrap {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.12), #0d0f14 78%);
+    }
+
+    .banner-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+      transition: transform 0.15s ease-out;
+    }
+
+    .banner-dim {
+      position: absolute;
+      inset: 0;
+      background: #0d0f14;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .banner-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 15, 20, 0) 64%, #0d0f14 100%);
+      pointer-events: none;
+    }
+
+    .banner-edit-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .content {
+      position: relative;
+      z-index: 5;
+      padding: 4px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 0;
+    }
 
     .section-title {
-      margin: 18px 0 9px; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+    .owner-card {
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, rgba(22, 27, 40, 0.96), rgba(15, 19, 29, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .owner-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .owner-left { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
-      border: 2px solid rgba(255,255,255,0.14); background: #1d2333;
-    }
-    .owner-name { font-weight: 700; font-size: 16px; }
-    .owner-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .owner-role { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 4px; }
-    .badge-root {
-      background: rgba(245,185,66,0.14); color: var(--gold); border: 1px solid rgba(245,185,66,0.35);
-      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    .owner-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .owner-avatar {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 92, 246, 0.22));
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
     }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .mini-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px;
+    .owner-avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
     }
-    .mini-val { font-size: 14px; font-weight: 700; }
-    .mini-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .owner-info { min-width: 0; }
+    .owner-name { font-size: 16px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .owner-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .owner-role { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #34d399; margin-top: 4px; font-weight: 600; }
+
+    .root-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      background: rgba(245, 185, 66, 0.12);
+      color: var(--gold-soft);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .kpi-mini {
+      padding: 10px 9px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-mini-val { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-mini-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .qa-btn {
+      padding: 11px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 22, 33, 0.94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .qa-pink { border-color: rgba(255, 59, 92, 0.55); }
+    .qa-cyan { border-color: rgba(0, 229, 255, 0.55); }
+    .qa-gold { border-color: rgba(245, 185, 66, 0.6); }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
     .chip {
-      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 12px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .chip.active { border-color: rgba(245,185,66,0.5); color: var(--gold); }
+    .chip.active { color: #fff; border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.13); }
 
-    .bot-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 14px; margin-bottom: 9px; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+    .bots-list { display: flex; flex-direction: column; gap: 8px; }
+    .bot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
     }
-    .bot-card:active { transform: scale(0.99); }
-    .bot-card[data-bot="emerald"] { border-color: rgba(34,197,94,0.45); }
-    .bot-left { display: flex; align-items: center; gap: 12px; }
-    .bot-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #1c2230; }
-    .bot-name { font-weight: 600; font-size: 14px; }
-    .bot-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .bot-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
-    .bot-bars span { width: 3px; border-radius: 2px; background: var(--accent); opacity: 0.8; }
+    .bot-row[data-bot="emerald"] { border-color: rgba(16, 185, 129, 0.45); }
+    .bot-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--cyan);
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+    .bot-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bot-key { font-size: 11px; color: var(--muted); }
+    .status-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
 
+    .wallet-balance-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.12), rgba(22, 24, 34, 0.95));
+    }
+    .wallet-bal-amount { font-size: 28px; font-weight: 800; margin: 4px 0; }
+    .withdraw-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 185, 66, 0.6);
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--gold-soft);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .panel-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-card h2 { font-size: 14px; font-weight: 700; }
+    .panel-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
-      width: 100%; border: 1px solid var(--border); background: var(--panel-2);
-      color: var(--text); border-radius: 12px; padding: 11px 14px; font-size: 13px;
-      font-weight: 600; cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .btn.primary { background: var(--accent-soft); border-color: rgba(34,197,94,0.45); color: #8ef2b1; }
+    .btn-accent { border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.14); }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
 
-    .wallet-balance { font-size: 28px; font-weight: 800; }
-    .wallet-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 0 2px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(13, 16, 23, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+    .nav-btn {
+      position: relative;
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 9px 1px 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--red); }
+    .nav-btn[data-tab="wallet"].active { color: var(--gold); }
 
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(13,16,24,0.96); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px 10px;
-      backdrop-filter: blur(12px);
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .nav button {
-      background: none; border: none; color: var(--muted); font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      background: #131722;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .nav button.active { color: var(--gold); font-weight: 600; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-title { font-size: 15px; font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 11px; color: var(--muted); }
+    .day-bar { height: 52px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: flex-end; padding: 3px; }
+    .day-bar i { display: block; width: 100%; background: var(--green); border-radius: 5px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
 
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50;
-      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.96);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .close-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
-    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; font-size: 11px; color: var(--muted); }
-    .day-bar { height: 52px; background: var(--panel-2); border-radius: 8px; display: flex; align-items: flex-end; padding: 3px; }
-    .day-bar i { display: block; width: 100%; background: var(--accent); border-radius: 5px; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <div class="status-pill">
-        <span class="dot"></span>
-        <span id="statusText">online</span>
+    <header class="topbar">
+      <div class="top-status online" id="topStatus">
+        <span class="status-dot online" id="topStatusDot"></span>
+        <span id="topStatusText">online</span>
       </div>
-      <button class="refresh-btn" id="refreshBtn" type="button">Оновлено</button>
+      <button class="icon-btn" id="refreshBtn" onclick="refreshStatuses(true)" aria-label="Оновити">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="banner-wrap" id="mainBannerWrap">
+      <img id="mainBannerImg" class="banner-media" alt="LYRA | ASSISTANT" />
+      <div class="banner-dim" id="mainBannerDim"></div>
+      <div class="banner-fade"></div>
+      <button class="banner-edit-btn" id="editBannerBtn" onclick="openBannerEditor()">
+        <span>Змінити фон</span>
+      </button>
     </div>
 
-    <div class="cover" id="coverBox">
-      <img id="coverImg" alt="Обкладинка" />
-      <div class="cover-content">
-        <div class="cover-title">LYRA | ASSISTANT</div>
-        <div class="cover-sub">ЦЕНТР КЕРУВАННЯ</div>
-      </div>
-    </div>
+    <main class="content">
+      <!-- ГОЛОВНА -->
+      <section class="tab-panel active" id="tab-home">
+        <div class="section-head">
+          <span class="section-title">Кабінет власника</span>
+        </div>
 
-    <!-- ГОЛОВНА -->
-    <section class="page active" id="page-home">
-      <div class="section-title">Кабінет власника</div>
-      <div class="card">
-        <div class="owner-row">
+        <div class="owner-card">
           <div class="owner-left">
-            <img class="avatar" id="ownerAvatar" src="https://pureaudio24-eng.github.io/Assistant/avatars/assistant.jpg" alt="Owner" />
-            <div>
-              <div class="owner-name" id="ownerName">IDK Dev</div>
-              <div class="owner-meta" id="ownerMeta">@idkdev27 · ID: 9120382455</div>
-              <div class="owner-role" id="ownerRole">Creator</div>
+            <div class="owner-avatar">
+              <span id="ownerInitials">LY</span>
+              <img id="ownerAvatarImg" style="display:none;" alt="Аватар" />
+            </div>
+            <div class="owner-info">
+              <div class="owner-name" id="ownerName">Власник</div>
+              <div class="owner-meta" id="ownerMeta">@username • ID: 9120382455</div>
+              <div class="owner-role">
+                <span class="status-dot online"></span>
+                <span id="ownerRole">Creator</span>
+              </div>
             </div>
           </div>
-          <div class="badge-root">ROOT / ТВОРЕЦЬ</div>
+          <div class="root-badge">ROOT / ТВОРЕЦЬ</div>
         </div>
-      </div>
 
-      <div class="grid-3">
-        <div class="mini-card">
-          <div class="mini-val">Дохід: +0 ★</div>
-          <div class="mini-sub">Дохід за сьогодні</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-val">Швидкість: 0 мс</div>
-          <div class="mini-sub">Аптайм 100%</div>
-        </div>
-        <div class="mini-card" id="antifloodCard">
-          <div class="mini-val">Захист: On</div>
-          <div class="mini-sub">Антифлуд · 0%</div>
-        </div>
-      </div>
-
-      <div class="section-title">Швидкі дії</div>
-      <div class="chips" style="margin-bottom: 10px;">
-        <button class="chip" type="button" data-open-tab="alerts">Сповіщення</button>
-        <button class="chip" type="button" data-open-tab="bots">Статистика</button>
-        <button class="chip" type="button" data-open-tab="wallet">Гаманець</button>
-      </div>
-      <div class="chips">
-        <button class="chip active" type="button" data-filter="all">Усі</button>
-        <button class="chip" type="button" data-filter="violators" id="violatorsChip">Порушники</button>
-        <button class="chip" type="button" data-filter="chats">Чати (0)</button>
-        <button class="chip" type="button" data-filter="users">Користувачі (0)</button>
-      </div>
-    </section>
-
-    <!-- БОТИ -->
-    <section class="page" id="page-bots">
-      <div class="section-title">Графіки по ботах (7 днів)</div>
-      <div id="botsList"></div>
-    </section>
-
-    <!-- СПОВІЩЕННЯ -->
-    <section class="page" id="page-alerts">
-      <div class="section-title">Сповіщення</div>
-      <div class="card">
-        <div class="bot-name">Центр сповіщень</div>
-        <div class="bot-meta">Стан: <span id="alertsUpdatedLabel">Оновлено</span></div>
-      </div>
-    </section>
-
-    <!-- ГАМАНЕЦЬ -->
-    <section class="page" id="page-wallet">
-      <div class="section-title">Гаманець · Telegram Stars</div>
-      <div class="card">
-        <div class="wallet-row">
-          <div>
-            <div class="bot-meta">БАЛАНС TELEGRAM STARS</div>
-            <div class="wallet-balance">0 ★</div>
-            <div class="bot-meta">+0 ★ сьогодні</div>
+        <div class="kpi-grid-3">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">Дохід: +0 ★</div>
+            <div class="kpi-mini-sub">За сьогодні</div>
           </div>
-          <button class="refresh-btn" type="button" id="withdrawBtn">Вивести</button>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">Швидкість: 0 мс</div>
+            <div class="kpi-mini-sub">Аптайм 100%</div>
+          </div>
+          <div class="kpi-mini" id="antifloodCard">
+            <div class="kpi-mini-val">Захист: On</div>
+            <div class="kpi-mini-sub">Антифлуд · 0%</div>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <div class="bot-name">Історія надходжень поки порожня</div>
-        <div class="bot-meta">Стан: <span id="walletUpdatedLabel">Оновлено</span></div>
-      </div>
-    </section>
 
-    <!-- НАЛАШТУВАННЯ -->
-    <section class="page" id="page-settings">
-      <div id="apiSettingsMount" class="hidden"></div>
-
-      <div class="section-title">Верхня обкладинка</div>
-      <div class="card">
-        <div class="bot-name">Редактор фону</div>
-        <div class="bot-meta" style="margin-bottom: 10px;">Зберігається локально (IndexedDB + localStorage), не злітає після перезапуску.</div>
-        <input type="file" id="coverInput" accept="image/*" class="hidden" />
-        <div style="display: grid; gap: 8px;">
-          <button class="btn primary" type="button" id="openCoverBtn">Відкрити редактор фону</button>
-          <button class="btn" type="button" id="clearCoverBtn">Скинути обкладинку</button>
+        <div class="quick-actions">
+          <button class="qa-btn qa-pink" type="button" onclick="switchTab('alerts')">Сповіщення</button>
+          <button class="qa-btn qa-cyan" type="button" onclick="switchTab('bots')">Статистика</button>
+          <button class="qa-btn qa-gold" type="button" onclick="switchTab('wallet')">Гаманець</button>
         </div>
-      </div>
-    </section>
+
+        <div class="filter-row">
+          <button class="chip active" type="button" data-filter="all">Усі</button>
+          <button class="chip" type="button" data-filter="violators" id="violatorsChip">Порушники</button>
+          <button class="chip" type="button" data-filter="chats">Чати (0)</button>
+          <button class="chip" type="button" data-filter="users">Користувачі (0)</button>
+        </div>
+      </section>
+
+      <!-- БОТИ -->
+      <section class="tab-panel" id="tab-bots">
+        <div class="section-head">
+          <span class="section-title">Боти та статистика (7 днів)</span>
+        </div>
+        <div class="bots-list" id="botsList"></div>
+      </section>
+
+      <!-- СПОВІЩЕННЯ -->
+      <section class="tab-panel" id="tab-alerts">
+        <div class="section-head">
+          <span class="section-title">Сповіщення</span>
+        </div>
+        <div class="panel-card">
+          <h2>Центр сповіщень</h2>
+          <p class="panel-text">Стан: <span id="alertsUpdatedLabel">Оновлено</span></p>
+        </div>
+      </section>
+
+      <!-- ГАМАНЕЦЬ -->
+      <section class="tab-panel" id="tab-wallet">
+        <div class="section-head">
+          <span class="section-title">Гаманець · Telegram Stars</span>
+        </div>
+        <div class="wallet-balance-card">
+          <div>
+            <div class="bot-key">БАЛАНС TELEGRAM STARS</div>
+            <div class="wallet-bal-amount">0 ★</div>
+            <div class="panel-text">+0 ★ сьогодні</div>
+          </div>
+          <button class="withdraw-btn" type="button" onclick="showToast('Вивід доступний у боті')">Вивести</button>
+        </div>
+        <div class="panel-card">
+          <h2>Історія надходжень</h2>
+          <p class="panel-text">Стан: <span id="walletUpdatedLabel">Оновлено</span></p>
+        </div>
+      </section>
+
+      <!-- НАЛАШТУВАННЯ -->
+      <section class="tab-panel" id="tab-settings">
+        <div id="apiSettingsMount" class="hidden"></div>
+
+        <div class="panel-card">
+          <h2>Верхня обкладинка</h2>
+          <p class="panel-text">Зберігається локально (IndexedDB + localStorage) і не злітає після перезапуску.</p>
+          <input type="file" id="coverInput" accept="image/*" class="hidden" />
+          <div class="btn-row">
+            <button class="btn btn-accent" type="button" onclick="openBannerEditor()">Відкрити редактор фону</button>
+            <button class="btn btn-danger" type="button" onclick="clearCover()">Скинути обкладинку</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" type="button" onclick="switchTab('home')"><span>Головна</span></button>
+      <button class="nav-btn" data-tab="bots" type="button" onclick="switchTab('bots')"><span>Боти (7)</span></button>
+      <button class="nav-btn" data-tab="alerts" type="button" onclick="switchTab('alerts')"><span>Сповіщення</span></button>
+      <button class="nav-btn" data-tab="wallet" type="button" onclick="switchTab('wallet')"><span>Гаманець</span></button>
+      <button class="nav-btn" data-tab="settings" type="button" onclick="switchTab('settings')"><span>Налаштування</span></button>
+    </nav>
   </div>
 
   <!-- МОДАЛКА ДЕТАЛЬНОЇ СТАТИСТИКИ БОТА -->
-  <div class="modal-backdrop" id="botModal">
-    <div class="modal">
-      <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:10px;">
+  <div class="sheet-backdrop" id="botSheet" onclick="closeSheetOnBackdrop(event, 'botSheet')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div style="display:flex;align-items:center;gap:10px;">
           <img class="bot-avatar" id="modalBotAvatar" alt="" />
           <div>
             <div class="bot-name" id="modalBotName">Bot</div>
-            <div class="bot-meta" id="modalBotMeta">key · active</div>
+            <div class="bot-key" id="modalBotMeta">key · online</div>
           </div>
         </div>
-        <button class="close-btn" type="button" id="closeModalBtn">Закрити</button>
+        <button class="btn" type="button" onclick="closeSheet('botSheet')">Закрити</button>
       </div>
       <div class="stats-grid">
-        <div class="mini-card">
-          <div class="mini-val" id="modalRequests">0</div>
-          <div class="mini-sub">Запитів за 7 днів</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-val" id="modalShare">0%</div>
-          <div class="mini-sub">Частка навантаження</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-val" id="modalAvg">0</div>
-          <div class="mini-sub">Середнє / день</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-val" id="modalPeak">Пн</div>
-          <div class="mini-sub">Піковий день</div>
-        </div>
+        <div class="kpi-mini"><div class="kpi-mini-val" id="modalRequests">0</div><div class="kpi-mini-sub">Запитів за 7 днів</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-val" id="modalShare">0%</div><div class="kpi-mini-sub">Частка навантаження</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-val" id="modalAvg">0</div><div class="kpi-mini-sub">Середнє / день</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-val" id="modalPeak">Пн</div><div class="kpi-mini-sub">Піковий день</div></div>
       </div>
       <div class="days" id="modalDays"></div>
     </div>
   </div>
 
-  <!-- НИЖНЯ НАВІГАЦІЯ -->
-  <nav class="nav">
-    <button class="active" data-tab="home" type="button"><span>🏠</span><span>Головна</span></button>
-    <button data-tab="bots" type="button"><span>🤖</span><span>Боти (7)</span></button>
-    <button data-tab="alerts" type="button"><span>🔔</span><span>Сповіщення</span></button>
-    <button data-tab="wallet" type="button"><span>💳</span><span>Гаманець</span></button>
-    <button data-tab="settings" type="button"><span>⚙️</span><span>Налаштування</span></button>
-  </nav>
+  <!-- РЕДАКТОР ОБКЛАДИНКИ -->
+  <div class="sheet-backdrop" id="bannerSheet" onclick="closeSheetOnBackdrop(event, 'bannerSheet')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">Редактор фону</div>
+        <button class="btn" type="button" onclick="closeSheet('bannerSheet')">Закрити</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Затемнення</span><span id="dimVal">0%</span></div>
+        <input id="dimSlider" type="range" min="0" max="75" value="0" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-accent" type="button" onclick="document.getElementById('coverInput').click()">Обрати фото</button>
+        <button class="btn btn-danger" type="button" onclick="clearCover()">Скинути</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const UI_CONFIG = Object.freeze({
@@ -326,49 +676,53 @@
       showLastActivity: false,
       showApiSettings: false,
       bots: [
-        { key: "overdrive", name: "LYRA | Overdrive", status: "online", requests: 0, share: "0%", bars: [18, 28, 14, 36, 22, 40, 26], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/overdrive.jpg" },
-        { key: "chat-manager", name: "LYRA | Chat-manager", status: "online", requests: 0, share: "0%", bars: [20, 22, 30, 25, 19, 34, 28], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/chat-manager.jpg" },
-        { key: "emerald", name: "LYRA | Emerald", status: "online", requests: 0, share: "0%", bars: [25, 35, 42, 30, 38, 48, 44], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/emerald.jpg" },
-        { key: "orbit", name: "LYRA | Orbit", status: "online", requests: 0, share: "0%", bars: [12, 18, 16, 24, 20, 22, 19], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/orbit.jpg" },
-        { key: "glow", name: "LYRA | Glow", status: "online", requests: 0, share: "0%", bars: [15, 21, 19, 27, 23, 29, 24], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/glow.jpg" },
-        { key: "spark", name: "LYRA | Spark", status: "online", requests: 0, share: "0%", bars: [14, 20, 26, 22, 18, 25, 21], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/spark.jpg" },
-        { key: "cosmos", name: "LYRA | Cosmos", status: "online", requests: 0, share: "0%", bars: [17, 19, 23, 28, 24, 31, 27], avatar: "https://pureaudio24-eng.github.io/Assistant/avatars/cosmos.jpg" }
+        { key: "overdrive", name: "LYRA | Overdrive", status: "online", requests: 0, share: "0%", bars: [18, 28, 14, 36, 22, 40, 26], avatar: "./avatars/overdrive.jpg" },
+        { key: "chat_manager", name: "LYRA | Chat-manager", status: "online", requests: 0, share: "0%", bars: [20, 22, 30, 25, 19, 34, 28], avatar: "./avatars/chat_manager.jpg" },
+        { key: "emerald", name: "LYRA | Emerald", status: "online", requests: 0, share: "0%", bars: [25, 35, 42, 30, 38, 48, 44], avatar: "./avatars/emerald.jpg" },
+        { key: "orbit", name: "LYRA | Orbit", status: "online", requests: 0, share: "0%", bars: [12, 18, 16, 24, 20, 22, 19], avatar: "./avatars/orbit.jpg" },
+        { key: "glow", name: "LYRA | Glow", status: "online", requests: 0, share: "0%", bars: [15, 21, 19, 27, 23, 29, 24], avatar: "./avatars/glow.jpg" },
+        { key: "spark", name: "LYRA | Spark", status: "online", requests: 0, share: "0%", bars: [14, 20, 26, 22, 18, 25, 21], avatar: "./avatars/spark.jpg" },
+        { key: "cosmos", name: "LYRA | Cosmos", status: "online", requests: 0, share: "0%", bars: [17, 19, 23, 28, 24, 31, 27], avatar: "./avatars/cosmos.jpg" }
       ]
     });
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // Застосування UI_CONFIG
     document.getElementById("ownerRole").textContent = UI_CONFIG.ownerRole;
     document.getElementById("violatorsChip").textContent = UI_CONFIG.violatorsLabel;
-    document.getElementById("refreshBtn").textContent = UI_CONFIG.updatedLabel;
     document.getElementById("alertsUpdatedLabel").textContent = UI_CONFIG.updatedLabel;
     document.getElementById("walletUpdatedLabel").textContent = UI_CONFIG.updatedLabel;
 
     const apiMount = document.getElementById("apiSettingsMount");
-    if (UI_CONFIG.showApiSettings) {
-      apiMount.classList.remove("hidden");
-    } else {
-      apiMount.remove();
-    }
+    if (!UI_CONFIG.showApiSettings && apiMount) apiMount.remove();
 
     if (tg?.initDataUnsafe?.user) {
       const u = tg.initDataUnsafe.user;
-      document.getElementById("ownerName").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Owner";
-      document.getElementById("ownerMeta").textContent = `${u.username ? "@" + u.username + " · " : ""}ID: ${u.id}`;
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Власник";
+      document.getElementById("ownerName").textContent = fullName;
+      document.getElementById("ownerMeta").textContent = `${u.username ? "@" + u.username + " • " : ""}ID: ${u.id}`;
+      document.getElementById("ownerInitials").textContent = fullName.slice(0, 2).toUpperCase();
     }
 
-    // Навігація
-    function openTab(tab) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.getElementById(`page-${tab}`).classList.add("active");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
     }
-    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
-    document.querySelectorAll("[data-open-tab]").forEach(b => b.addEventListener("click", () => openTab(b.dataset.openTab)));
 
-    // Фільтри
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    }
+
+    function openSheet(id) { document.getElementById(id).classList.add("open"); }
+    function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+    function closeSheetOnBackdrop(e, id) { if (e.target.id === id) closeSheet(id); }
+    function openBannerEditor() { openSheet("bannerSheet"); }
+
     document.querySelectorAll("[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
@@ -376,25 +730,26 @@
       });
     });
 
-    // Загальне оновлення
-    document.getElementById("refreshBtn").addEventListener("click", () => {
+    function refreshStatuses(showNotice = false) {
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
       const now = new Date().toTimeString().slice(0, 5);
       const label = `${UI_CONFIG.updatedLabel} · ${now}`;
-      document.getElementById("refreshBtn").textContent = label;
       document.getElementById("alertsUpdatedLabel").textContent = label;
       document.getElementById("walletUpdatedLabel").textContent = label;
-    });
+      setTimeout(() => {
+        btn.classList.remove("spinning");
+        if (showNotice) showToast(label);
+      }, 350);
+    }
 
-    // Боти та детальна модалка
+    // Рендер ботів і детальної модалки
     const botsList = document.getElementById("botsList");
-    const modal = document.getElementById("botModal");
     const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
 
     function openBotModal(bot) {
-      const totalBars = bot.bars.reduce((a, b) => a + b, 0);
-      const avg = Math.round(totalBars / bot.bars.length);
+      const avg = Math.round(bot.bars.reduce((a, b) => a + b, 0) / bot.bars.length);
       const peakIdx = bot.bars.indexOf(Math.max(...bot.bars));
-
       document.getElementById("modalBotAvatar").src = bot.avatar;
       document.getElementById("modalBotName").textContent = bot.name;
       document.getElementById("modalBotMeta").textContent = `${bot.key} · ${bot.status}`;
@@ -402,41 +757,49 @@
       document.getElementById("modalShare").textContent = bot.share;
       document.getElementById("modalAvg").textContent = String(avg);
       document.getElementById("modalPeak").textContent = `${dayNames[peakIdx]} (${bot.bars[peakIdx]})`;
-
       document.getElementById("modalDays").innerHTML = bot.bars.map((h, i) => `
         <div>
           <div class="day-bar"><i style="height:${Math.max(12, Math.min(100, h * 2))}%"></i></div>
           <div>${dayNames[i]}</div>
         </div>
       `).join("");
-      modal.classList.add("open");
+      openSheet("botSheet");
     }
 
-    UI_CONFIG.bots.forEach(bot => {
-      const card = document.createElement("div");
-      card.className = "bot-card";
-      card.dataset.bot = bot.key;
-      card.innerHTML = `
-        <div class="bot-left">
-          <img class="bot-avatar" src="${bot.avatar}" alt="${bot.name}" />
-          <div>
-            <div class="bot-name">${bot.name}</div>
-            <div class="bot-meta">${bot.requests} запитів · ${bot.share}</div>
+    function renderBots(versionTag = "") {
+      botsList.innerHTML = "";
+      const qs = versionTag ? `?v=${encodeURIComponent(versionTag)}` : "";
+      UI_CONFIG.bots.forEach(bot => {
+        const row = document.createElement("div");
+        row.className = "bot-row";
+        row.dataset.bot = bot.key;
+        const avatarUrl = `${bot.avatar}${qs}`;
+        row.innerHTML = `
+          <div class="bot-row-left">
+            <img class="bot-avatar" src="${avatarUrl}" alt="${bot.name}" onerror="this.style.display='none'" />
+            <div>
+              <div class="bot-name">${bot.name}</div>
+              <div class="bot-key">${bot.requests} запитів · ${bot.share}</div>
+            </div>
           </div>
-        </div>
-        <div class="bot-bars">${bot.bars.map(h => `<span style="height:${Math.max(6, Math.round(h / 2))}px"></span>`).join("")}</div>
-      `;
-      card.addEventListener("click", () => openBotModal(bot));
-      botsList.appendChild(card);
-    });
+          <span class="status-pill">${bot.status}</span>
+        `;
+        row.addEventListener("click", () => openBotModal({ ...bot, avatar: avatarUrl }));
+        botsList.appendChild(row);
+      });
+    }
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+    // Підхоплення версії аватарів із version.json без падіння при 404
+    fetch("./avatars/version.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => renderBots(data && data.version ? String(data.version) : ""))
+      .catch(() => renderBots(""));
 
-    // Збереження обкладинки в IndexedDB + фолбек localStorage
+    // IndexedDB + localStorage для обкладинки (не злітає після перезапуску)
     const DB_NAME = "lyra_assistant_db";
     const STORE_NAME = "covers";
     const COVER_KEY = "owner_cover";
+    const DIM_KEY = "owner_cover_dim";
 
     function openCoverDb() {
       return new Promise((resolve, reject) => {
@@ -478,22 +841,21 @@
         tx.objectStore(STORE_NAME).delete(COVER_KEY);
       } catch (_) {}
       try { localStorage.removeItem(COVER_KEY); } catch (_) {}
+      applyCover(null);
+      showToast("Обкладинку скинуто");
     }
 
     function applyCover(dataUrl) {
-      const box = document.getElementById("coverBox");
-      const img = document.getElementById("coverImg");
+      const img = document.getElementById("mainBannerImg");
       if (dataUrl) {
         img.src = dataUrl;
-        box.classList.add("has-img");
       } else {
-        img.removeAttribute("src");
-        box.classList.remove("has-img");
+        img.src = "./avatars/assistant.jpg";
       }
     }
 
     function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
-      return new Promise((resolve) => {
+      return new Promise(resolve => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -502,8 +864,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = () => resolve(String(reader.result || ""));
@@ -513,19 +874,27 @@
       });
     }
 
-    const coverInput = document.getElementById("coverInput");
-    document.getElementById("openCoverBtn").addEventListener("click", () => coverInput.click());
-    coverInput.addEventListener("change", async () => {
-      const file = coverInput.files && coverInput.files[0];
+    const dimSlider = document.getElementById("dimSlider");
+    const dimOverlay = document.getElementById("mainBannerDim");
+    const savedDim = Number(localStorage.getItem(DIM_KEY) || 0);
+    dimSlider.value = String(savedDim);
+    dimOverlay.style.opacity = String(savedDim / 100);
+    document.getElementById("dimVal").textContent = `${savedDim}%`;
+
+    dimSlider.addEventListener("input", () => {
+      const v = Number(dimSlider.value);
+      dimOverlay.style.opacity = String(v / 100);
+      document.getElementById("dimVal").textContent = `${v}%`;
+      try { localStorage.setItem(DIM_KEY, String(v)); } catch (_) {}
+    });
+
+    document.getElementById("coverInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const dataUrl = await compressImageFile(file);
       applyCover(dataUrl);
       await saveCover(dataUrl);
-    });
-
-    document.getElementById("clearCoverBtn").addEventListener("click", async () => {
-      await clearCover();
-      applyCover(null);
+      showToast("Обкладинку збережено");
     });
 
     loadCover().then(applyCover);
