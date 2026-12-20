@@ -500,13 +500,16 @@
       justify-content: space-between;
       gap: 10px;
       cursor: pointer;
-      transition: transform 0.14s, border-color 0.2s;
+      transition: transform 0.14s, opacity 0.2s, border-color 0.2s;
     }
 
     .chart-bot-card:active {
       transform: scale(0.98);
       border-color: rgba(0, 229, 255, 0.4);
     }
+
+    .chart-bot-card.is-offline { opacity: 0.6; border-color: rgba(239, 68, 68, 0.28); }
+    .chart-bot-card.is-paused { opacity: 0.82; border-color: rgba(245, 185, 66, 0.32); }
 
     .chart-bot-left {
       display: flex;
@@ -1514,6 +1517,7 @@
     const LS_API_KEY = 'lyra_assistant_api_url';
     const LS_BANNER_META_KEY = 'lyra_assistant_banner_meta';
     const LS_BANNER_IMG_KEY = 'lyra_assistant_banner_img_fallback';
+    const LS_BOTS_ENABLED_KEY = 'lyra_bots_enabled_state';
     const IDB_NAME = 'lyra_assistant_db';
     const IDB_STORE = 'banner_store';
     const IDB_KEY = 'config';
@@ -1820,6 +1824,11 @@
     // =========================================================================
     // 4. ОНОВЛЕННЯ СТАТУСІВ ТА КЕРУВАННЯ БОТАМИ
     // =========================================================================
+    function saveLocalBotsEnabled() {
+      const map = Object.fromEntries(BOTS.map(b => [b.key, botStates[b.key].enabled !== false]));
+      safeLSSet(LS_BOTS_ENABLED_KEY, JSON.stringify(map));
+    }
+
     function applyStatusPayload(data) {
       const container = (data && typeof data.bots === 'object' && data.bots !== null) ? data.bots : data;
 
@@ -1830,7 +1839,7 @@
           botStates[bot.key] = { ...prev, status: entry ? 'online' : 'offline', enabled: true };
         } else if (entry && typeof entry === 'object') {
           const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online ?? true);
-          const isEnabled = entry.enabled === undefined ? true : Boolean(entry.enabled);
+          const isEnabled = entry.enabled === undefined ? prev.enabled : Boolean(entry.enabled);
           botStates[bot.key] = {
             ...prev,
             status: isOnline ? 'online' : 'offline',
@@ -1913,17 +1922,18 @@
       const toggleUrl = resolveApiEndpoint('/api/bot/toggle');
       const nextEnabled = Boolean(checkboxEl.checked);
 
-      if (!toggleUrl || sourceMode !== 'api') {
-        botStates[botKey].enabled = nextEnabled;
-        renderAll();
-        updateOpenBotSheet();
-        showToast(nextEnabled ? 'Бота увімкнено' : 'Бота поставлено на паузу');
+      haptic('medium');
+      botStates[botKey].enabled = nextEnabled;
+      saveLocalBotsEnabled();
+      renderAll();
+      updateOpenBotSheet();
+
+      if (!toggleUrl) {
+        showToast(nextEnabled ? 'Бота увімкнено' : 'Бота вимкнено');
         return;
       }
 
-      haptic('medium');
       checkboxEl.disabled = true;
-
       try {
         const res = await fetch(toggleUrl, {
           method: 'POST',
@@ -1934,18 +1944,22 @@
           },
           body: JSON.stringify({ bot_key: botKey, enabled: nextEnabled })
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const confirmed = Boolean(data.enabled);
         botStates[botKey].enabled = confirmed;
         checkboxEl.checked = confirmed;
+        saveLocalBotsEnabled();
         renderAll();
         updateOpenBotSheet();
-        showToast(confirmed ? 'Бота увімкнено' : 'Бота поставлено на паузу');
+        showToast(confirmed ? 'Бота увімкнено' : 'Бота вимкнено');
       } catch (_) {
         checkboxEl.checked = !nextEnabled;
-        showToast('Не вдалося змінити стан бота');
+        botStates[botKey].enabled = !nextEnabled;
+        saveLocalBotsEnabled();
+        renderAll();
+        updateOpenBotSheet();
+        showToast('Помилка звʼязку з сервером');
       } finally {
         checkboxEl.disabled = false;
       }
@@ -2037,20 +2051,23 @@
 
       document.getElementById('analyticsBotsCharts').innerHTML = BOTS.map(bot => {
         const info = botStates[bot.key];
+        const eff = getEffectiveStatus(info);
+        const rowClass = eff === 'offline' ? 'is-offline' : eff === 'paused' ? 'is-paused' : '';
+        const statusText = eff === 'paused' ? ' • ПАУЗА' : eff === 'offline' ? ' • ОФЛАЙН' : '';
         return `
-          <div class="chart-bot-card" onclick="openBotDetail('${bot.key}')">
+          <div class="chart-bot-card ${rowClass}" onclick="openBotDetail('${bot.key}', false)">
             <div class="chart-bot-left">
               <div class="bot-avatar" style="--bot-color:${bot.color}">
                 ${renderBotAvatarInner(bot)}
               </div>
               <div class="bot-info">
                 <div class="bot-name">${escapeHtml(bot.name)}</div>
-                <div class="chart-bot-meta">${info.requests} запитів • ${escapeHtml(info.share)}</div>
+                <div class="chart-bot-meta">${info.requests} запитів • ${escapeHtml(info.share)}${statusText}</div>
               </div>
             </div>
             <div class="sparkline-box">
               <svg width="108" height="28" viewBox="0 0 108 28" fill="none">
-                <line x1="2" y1="22" x2="106" y2="22" stroke="${bot.color}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                <line x1="2" y1="22" x2="106" y2="22" stroke="${eff === 'online' ? bot.color : '#64748b'}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
               </svg>
               <span class="sparkline-days">Пн Вт Ср Чт Пт Сб Нд</span>
             </div>
@@ -2226,7 +2243,7 @@
               : `${bot.key}`;
 
             return `
-              <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}')">
+              <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}', true)">
                 <div class="bot-row-left">
                   <div class="bot-avatar" style="--bot-color:${bot.color}">
                     ${renderBotAvatarInner(bot)}
@@ -2307,7 +2324,7 @@
       else window.open(url, '_blank');
     }
 
-    function openBotDetail(key) {
+    function openBotDetail(key, showToggle = true) {
       haptic('light');
       const bot = BOTS.find(b => b.key === key);
       if (!bot) return;
@@ -2322,20 +2339,7 @@
       const peakVal = Math.max(...bars);
       const peakLabel = peakVal > 0 ? `${dayNames[bars.indexOf(peakVal)]} (${peakVal})` : '—';
 
-      openSheet(`
-        <div class="sheet-header">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="bot-avatar" style="--bot-color:${bot.color}; width:44px; height:44px;">
-              ${renderBotAvatarInner(bot)}
-            </div>
-            <div>
-              <div class="sheet-title">${escapeHtml(bot.name)}</div>
-              <div class="bot-key">key: ${bot.key}</div>
-            </div>
-          </div>
-          <span class="status-pill ${eff}" id="sheetBotPill">${statusLabel(eff)}</span>
-        </div>
-
+      const toggleHtml = showToggle ? `
         <div class="control-card">
           <div>
             <div class="control-title">Робота бота</div>
@@ -2353,6 +2357,23 @@
             <span class="switch-slider"></span>
           </label>
         </div>
+      ` : '';
+
+      openSheet(`
+        <div class="sheet-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="bot-avatar" style="--bot-color:${bot.color}; width:44px; height:44px;">
+              ${renderBotAvatarInner(bot)}
+            </div>
+            <div>
+              <div class="sheet-title">${escapeHtml(bot.name)}</div>
+              <div class="bot-key">key: ${bot.key}</div>
+            </div>
+          </div>
+          <span class="status-pill ${eff}" id="sheetBotPill">${statusLabel(eff)}</span>
+        </div>
+
+        ${toggleHtml}
 
         <div class="stats-grid-4">
           <div class="kpi-mini">
@@ -2602,6 +2623,15 @@
         document.getElementById('editBannerBtn').style.display = 'inline-flex';
         document.getElementById('settingsBannerCard').style.display = 'flex';
       }
+      try {
+        const savedEnabled = JSON.parse(safeLSGet(LS_BOTS_ENABLED_KEY) || '{}');
+        BOTS.forEach(b => {
+          if (typeof savedEnabled[b.key] === 'boolean') {
+            botStates[b.key].enabled = savedEnabled[b.key];
+          }
+        });
+      } catch (_) {}
+
       await loadBannerConfig();
       await loadAvatarsVersion();
       renderOwnerCard();
