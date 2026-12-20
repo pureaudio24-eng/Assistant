@@ -262,7 +262,7 @@
     /* Фільтри */
     .filter-row {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -273,12 +273,12 @@
     }
 
     .chip {
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
       color: #cbd5e1;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -1454,12 +1454,16 @@
 
     function normalizeCategory(cat) {
       const s = String(cat || '').toLowerCase();
+      if (s.includes('donat') || s.includes('донат')) return 'donations';
       if (s.includes('prem') || s.includes('прем')) return 'premium';
       return 'notes';
     }
 
     function categoryLabel(cat) {
-      return normalizeCategory(cat) === 'premium' ? 'Преміум' : 'Нотки';
+      const norm = normalizeCategory(cat);
+      if (norm === 'donations') return 'Донат';
+      if (norm === 'premium') return 'Преміум';
+      return 'Нотки';
     }
 
     function isTxToday(tx) {
@@ -1810,7 +1814,8 @@
         { id: 'all', label: 'Усі' },
         { id: 'premium', label: 'Преміум' },
         { id: 'notes', label: 'Нотки' },
-        { id: 'today', label: 'Сьогодні' }
+        { id: 'today', label: 'Сьогодні' },
+        { id: 'donations', label: 'Донати' }
       ];
       document.getElementById('walletFilterRow').innerHTML = wFilters.map(f =>
         `<button class="chip ${walletFilter === f.id ? 'gold-active' : ''}" onclick="setWalletFilter('${f.id}')">${f.label}</button>`
@@ -1819,6 +1824,7 @@
       const filteredTx = (walletState.transactions || []).filter(tx => {
         if (walletFilter === 'premium') return normalizeCategory(tx.category) === 'premium';
         if (walletFilter === 'notes') return normalizeCategory(tx.category) === 'notes';
+        if (walletFilter === 'donations') return normalizeCategory(tx.category) === 'donations';
         if (walletFilter === 'today') return isTxToday(tx);
         return true;
       });
@@ -1832,7 +1838,7 @@
             <div class="wallet-empty-sub">
               ${hasAny
                 ? 'Спробуй обрати іншу категорію вище.'
-                : 'Коли користувачі оплачуватимуть Преміум або Нотки в ботах, надходження Stars автоматично зʼявляться тут.'}
+                : 'Коли користувачі оплачуватимуть Преміум, Нотки або надсилатимуть Донати в ботах, надходження Stars автоматично зʼявляться тут.'}
             </div>
           </div>
         `;
