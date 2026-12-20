@@ -1514,7 +1514,6 @@
     const POLL_INTERVAL_MS = 15000;
     const FETCH_TIMEOUT_MS = 6000;
 
-    const LS_API_KEY = 'lyra_assistant_api_url';
     const LS_BANNER_META_KEY = 'lyra_assistant_banner_meta';
     const LS_BANNER_IMG_KEY = 'lyra_assistant_banner_img_fallback';
     const LS_BOTS_ENABLED_KEY = 'lyra_bots_enabled_state';
@@ -1615,8 +1614,7 @@
     function safeLSRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
 
     function getApiUrl() {
-      const saved = (safeLSGet(LS_API_KEY) || '').trim();
-      return saved || DEFAULT_API_URL.trim();
+      return DEFAULT_API_URL.trim();
     }
 
     function resolveApiEndpoint(path) {
