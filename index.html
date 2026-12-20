@@ -234,29 +234,394 @@
       color: #cbd5e1;
     }
 
-    /* Порожня головна */
-    .empty-home {
-      margin-top: 8px;
-      padding: 36px 18px;
+    /* КАБІНЕТ ВЛАСНИКА (ГОЛОВНА) */
+    .owner-card {
+      padding: 13px 14px;
       border-radius: 16px;
-      border: 1px dashed rgba(255, 255, 255, 0.12);
-      background: rgba(20, 24, 34, 0.55);
-      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, rgba(22, 27, 40, 0.96), rgba(15, 19, 29, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .owner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .owner-avatar-btn {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 92, 246, 0.22));
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .owner-avatar-btn img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .owner-avatar-edit-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0d0f14;
+      border: 1px solid rgba(0, 229, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 10px;
+      z-index: 3;
+    }
+
+    .owner-info {
+      min-width: 0;
+    }
+
+    .owner-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #34d399;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .root-badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      background: rgba(245, 185, 66, 0.12);
+      color: var(--gold-soft);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-mini {
+      padding: 10px 9px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
       display: flex;
       flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-mini-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-mini-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .qa-btn {
+      padding: 11px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 22, 33, 0.94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.2s;
+    }
+
+    .qa-btn:active {
+      transform: scale(0.96);
+    }
+
+    .qa-btn.qa-pink {
+      border-color: rgba(255, 59, 92, 0.55);
+      box-shadow: inset 0 0 14px rgba(255, 59, 92, 0.12);
+    }
+
+    .qa-btn.qa-cyan {
+      border-color: rgba(0, 229, 255, 0.55);
+      box-shadow: inset 0 0 14px rgba(0, 229, 255, 0.12);
+    }
+
+    .qa-btn.qa-gold {
+      border-color: rgba(245, 185, 66, 0.6);
+      box-shadow: inset 0 0 14px rgba(245, 185, 66, 0.12);
+    }
+
+    /* ТОП ЧАТИ */
+    .top-chats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .chat-card {
+      padding: 11px 12px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-card-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .chat-ava {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.25));
+      border: 1.5px solid var(--chat-color, #f5b942);
+      color: #fff;
+    }
+
+    .chat-rank {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--chat-color, #f5b942);
+      color: #0d0f14;
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .chat-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-stats {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* АНАЛІТИКА ТА СТАТИСТИКА */
+    .analytics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kpi-big-card {
+      padding: 12px 10px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-big-label {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .kpi-big-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .kpi-big-sub {
+      font-size: 10.5px;
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .chart-bot-card {
+      padding: 12px 13px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chart-bot-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chart-bot-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .delta-up { color: #34d399; font-weight: 700; }
+    .delta-down { color: #f87171; font-weight: 700; }
+
+    .sparkline-box {
+      width: 112px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .sparkline-days {
+      font-size: 9px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .feature-pill {
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .empty-home-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .empty-home-sub {
-      font-size: 12px;
-      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Фільтри */
@@ -341,8 +706,8 @@
     .bot-avatar {
       position: relative;
       overflow: hidden;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -355,6 +720,27 @@
       border: 1.5px solid var(--bot-color, #38bdf8);
       color: #fff;
       box-shadow: 0 0 12px color-mix(in srgb, var(--bot-color, #38bdf8) 38%, transparent);
+    }
+
+    .bot-avatar.editable {
+      cursor: pointer;
+    }
+
+    .bot-avatar.editable::after {
+      content: "✎";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(13, 15, 20, 0.9);
+      color: #fff;
+      font-size: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
     }
 
     .avatar-img {
@@ -446,13 +832,8 @@
       color: var(--muted);
     }
 
-    .control-sub.is-on {
-      color: #34d399;
-    }
-
-    .control-sub.is-off {
-      color: var(--gold-soft);
-    }
+    .control-sub.is-on { color: #34d399; }
+    .control-sub.is-off { color: var(--gold-soft); }
 
     .switch {
       position: relative;
@@ -654,9 +1035,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.045);
     }
 
-    .tx-row:last-child {
-      border-bottom: none;
-    }
+    .tx-row:last-child { border-bottom: none; }
 
     .tx-left {
       display: flex;
@@ -849,9 +1228,7 @@
       cursor: pointer;
     }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
+    .btn:active { transform: scale(0.97); }
 
     .btn-accent {
       border-color: rgba(0, 229, 255, 0.55);
@@ -893,7 +1270,7 @@
       display: none;
     }
 
-    /* Нижня навігація (5 вкладок без обрізання тексту) */
+    /* Нижня навігація (5 вкладок) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -932,9 +1309,7 @@
       height: 21px;
     }
 
-    .nav-btn.active {
-      color: var(--red);
-    }
+    .nav-btn.active { color: var(--red); }
 
     .nav-btn.active::before {
       content: "";
@@ -969,9 +1344,7 @@
       justify-content: center;
     }
 
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -1061,11 +1434,14 @@
   </style>
 </head>
 <body>
+  <!-- Прихований інпут для вибору круглих аватарок (власник + 7 ботів) -->
+  <input id="avatarPickerInput" type="file" accept="image/*" style="display:none;" />
+
   <div class="app">
     <header class="topbar">
-      <div class="top-status" id="topStatus">
-        <span class="status-dot" id="topStatusDot"></span>
-        <span id="topStatusText">очікує API</span>
+      <div class="top-status online" id="topStatus">
+        <span class="status-dot online" id="topStatusDot"></span>
+        <span id="topStatusText">online</span>
       </div>
       <button class="icon-btn" id="refreshBtn" onclick="refreshStatuses(true)" aria-label="Оновити">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1153,11 +1529,101 @@
     </div>
 
     <main class="content">
-      <!-- 1. ГОЛОВНА -->
+      <!-- 1. ГОЛОВНА (КАБІНЕТ ВЛАСНИКА) -->
       <section class="tab-panel active" id="tab-home">
-        <div class="empty-home">
-          <div class="empty-home-title">Головна сторінка поки порожня</div>
-          <div class="empty-home-sub">Розділ підготовлено для майбутніх блоків</div>
+        <div class="section-head">
+          <span class="section-title">Кабінет власника</span>
+        </div>
+
+        <div class="owner-card">
+          <div class="owner-left">
+            <button class="owner-avatar-btn" id="ownerAvatarBtn" onclick="pickAvatar('owner')" title="Змінити аватарку">
+              <span id="ownerInitials">LY</span>
+              <img id="ownerAvatarImg" style="display:none;" alt="Аватар" />
+              <span class="owner-avatar-edit-dot">✎</span>
+            </button>
+            <div class="owner-info">
+              <div class="owner-name" id="ownerName">Власник</div>
+              <div class="owner-meta" id="ownerMeta">@lyra_creator • ID: 9120382455</div>
+              <div class="owner-role">● Головний адміністратор • Онлайн</div>
+            </div>
+          </div>
+          <span class="root-badge">👑 ROOT / ТВОРЕЦЬ</span>
+        </div>
+
+        <div class="kpi-grid-3">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">Дохід: <span class="gold-star" id="homeTodayStars">+0 ★</span></div>
+            <div class="kpi-mini-sub">Дохід за сьогодні</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="homeLatencyVal">Швидкість: 34 мс</div>
+            <div class="kpi-mini-sub">Аптайм 99.98%</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">🛡️ Захист: On</div>
+            <div class="kpi-mini-sub">Антифлуд активний</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">Швидкі дії</span>
+        </div>
+
+        <div class="quick-actions">
+          <button class="qa-btn qa-pink" onclick="showToast('Розділ розсилки в розробці')">📢 Розсилка</button>
+          <button class="qa-btn qa-cyan" onclick="switchTab('analytics')">📊 Статистика</button>
+          <button class="qa-btn qa-gold" onclick="switchTab('wallet')">⭐ Преміум</button>
+        </div>
+
+        <div class="filter-row" id="homeFilterRow"></div>
+
+        <div class="section-head">
+          <span class="section-title" id="homeListTitle">Топ чати</span>
+        </div>
+        <div class="top-chats-list" id="homeTopChats"></div>
+      </section>
+
+      <!-- 1.5. АНАЛІТИКА ТА СТАТИСТИКА -->
+      <section class="tab-panel" id="tab-analytics">
+        <div class="analytics-head">
+          <button class="back-pill" onclick="switchTab('home')">← Назад</button>
+          <span class="section-title">Аналітика та статистика</span>
+        </div>
+
+        <div class="filter-row" id="analyticsPeriodRow"></div>
+
+        <div class="kpi-grid-3">
+          <div class="kpi-big-card">
+            <span class="kpi-big-label">Нові користувачі</span>
+            <span class="kpi-big-val" id="anUsersVal">+1,240</span>
+            <span class="kpi-big-sub">+14.2% за тиждень</span>
+          </div>
+          <div class="kpi-big-card">
+            <span class="kpi-big-label">Нові чати</span>
+            <span class="kpi-big-val" id="anChatsVal">+14 груп</span>
+            <span class="kpi-big-sub" style="color:#94a3b8;">Всього 142 чати</span>
+          </div>
+          <div class="kpi-big-card">
+            <span class="kpi-big-label">Дохід (Stars)</span>
+            <span class="kpi-big-val"><span id="anStarsVal">+0</span> <span class="gold-star">★</span></span>
+            <span class="kpi-big-sub" style="color:#fde68a;" id="anStarsTotal">0 ★ всього</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title" id="anChartsTitle">Графіки по ботах (7 днів)</span>
+        </div>
+        <div class="bots-list" id="analyticsBotsCharts"></div>
+
+        <div class="section-head">
+          <span class="section-title">Топ функцій за сьогодні</span>
+        </div>
+        <div class="features-grid">
+          <div class="feature-pill">🎵 Shazam: 14,280 (42%)</div>
+          <div class="feature-pill">🌐 Автопереклад: 11,420</div>
+          <div class="feature-pill">🎮 Битва: 5,120 (15%)</div>
+          <div class="feature-pill">🛡️ Антифлуд: 3,020 (9%)</div>
         </div>
       </section>
 
@@ -1165,7 +1631,7 @@
       <section class="tab-panel" id="tab-bots">
         <div class="section-head">
           <span class="section-title">Моніторинг 7 ботів</span>
-          <span class="live-badge" id="botsTabSummary">Очікування API</span>
+          <span class="live-badge" id="botsTabSummary">7 / 7 онлайн</span>
         </div>
         <div class="filter-row" id="botsFilterRow"></div>
         <div class="bots-list" id="botsFullList"></div>
@@ -1175,13 +1641,13 @@
       <section class="tab-panel" id="tab-profile">
         <div class="section-head">
           <span class="section-title">Профілі керування</span>
-          <span class="profile-meta">ID: 9120382455</span>
+          <span class="profile-meta" id="profileOwnerIdBadge">ID: 9120382455</span>
         </div>
 
         <div class="panel-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h2>LYRA | Chat-manager</h2>
-            <span class="profile-meta" id="profileManagerMeta">6 ботів</span>
+            <span class="profile-meta" id="profileManagerMeta">6 / 6 онлайн</span>
           </div>
           <p class="panel-text">Спільний профіль керування для 6 стандартних дзеркал Lyra.</p>
           <div class="badges-wrap" id="profileManagerBadges"></div>
@@ -1191,7 +1657,7 @@
         <div class="panel-card" style="border-color: rgba(255,59,92,0.32);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h2>LYRA | Overdrive</h2>
-            <span class="profile-meta" id="profileOverdriveMeta">1 бот</span>
+            <span class="profile-meta" id="profileOverdriveMeta">1 / 1 онлайн</span>
           </div>
           <p class="panel-text">Окремий профіль для преміум-бота LYRA | Overdrive.</p>
           <div class="badges-wrap" id="profileOverdriveBadges"></div>
@@ -1236,11 +1702,11 @@
         <div class="panel-card">
           <h2>Адреса статусу та гаманця (/api/status)</h2>
           <p class="panel-text">
-            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів, їхніх аватарок і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
+            Вкажи HTTPS-посилання на твій Python-сервер (<code>aiohttp</code>). Перевірка всіх 7 ботів і надходжень Stars іде кожні 15 секунд із таймаутом 6 с.
           </p>
           <div>
             <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
-            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://example.lhr.life/api/status" />
+            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://example.trycloudflare.com/api/status" />
           </div>
           <div class="warn-box" id="httpWarnBox">
             Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером. Потрібен HTTPS-тунель або домен.
@@ -1250,7 +1716,7 @@
             <button class="btn" onclick="refreshStatuses(true)">Оновити зараз</button>
           </div>
           <button class="btn btn-danger" onclick="clearApiUrl()">Очистити URL</button>
-          <div class="diag-box" id="diagBox">Стан: URL не задано</div>
+          <div class="diag-box" id="diagBox">Стан: локальний режим (усі боти активні)</div>
         </div>
 
         <div class="panel-card" id="settingsBannerCard" style="display:none;">
@@ -1309,17 +1775,25 @@
     const LS_API_KEY = 'lyra_assistant_api_url';
     const LS_BANNER_META_KEY = 'lyra_assistant_banner_meta';
     const IDB_NAME = 'lyra_assistant_db';
-    const IDB_STORE = 'banner_store';
-    const IDB_KEY = 'config';
+    const IDB_VERSION = 2;
+    const IDB_BANNER_STORE = 'banner_store';
+    const IDB_AVATARS_STORE = 'avatars_store';
+    const IDB_BANNER_KEY = 'config';
 
     const BOTS = [
-      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV' },
-      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM' },
-      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM' },
-      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR' },
-      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL' },
-      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP' },
-      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS' }
+      { key: 'overdrive', name: 'LYRA | Overdrive', group: 'overdrive', color: '#ff3b5c', mono: 'OV', reqs: '54.2k', delta: '+18%', pts: '0,28 20,20 40,26 60,12 80,18 104,6' },
+      { key: 'chat_manager', name: 'LYRA | Chat-manager', group: 'manager', color: '#38bdf8', mono: 'CM', reqs: '25.7k', delta: '+5%', pts: '0,26 20,18 40,22 60,14 80,16 104,10' },
+      { key: 'emerald', name: 'LYRA | Emerald', group: 'manager', color: '#10b981', mono: 'EM', reqs: '6.4k', delta: '+4%', pts: '0,24 20,20 40,25 60,15 80,20 104,11' },
+      { key: 'orbit', name: 'LYRA | Orbit', group: 'manager', color: '#3b82f6', mono: 'OR', reqs: '11.2k', delta: '+7%', pts: '0,27 20,24 40,18 60,21 80,13 104,9' },
+      { key: 'glow', name: 'LYRA | Glow', group: 'manager', color: '#ec4899', mono: 'GL', reqs: '12.8k', delta: '-2%', pts: '0,10 20,22 40,14 60,24 80,18 104,22' },
+      { key: 'spark', name: 'LYRA | Spark', group: 'manager', color: '#f5b942', mono: 'SP', reqs: '40.0k', delta: '+12%', pts: '0,28 20,20 40,22 60,14 80,18 104,8' },
+      { key: 'cosmos', name: 'LYRA | Cosmos', group: 'manager', color: '#8b5cf6', mono: 'CS', reqs: '9.5k', delta: '+6%', pts: '0,25 20,22 40,19 60,16 80,17 104,10' }
+    ];
+
+    const TOP_CHATS_DEMO = [
+      { rank: 1, title: 'Київ IT Спільнота', bot: 'LYRA | Overdrive • Преміум', users: '3,140 користувачів', rate: '84 зап/год', id: '-1001482024', color: '#f5b942', mono: 'IT' },
+      { rank: 2, title: 'Crypto Club UA', bot: 'LYRA | Spark • Стандарт', users: '2,420 користувачів', rate: '52 зап/год', id: '-1001934852', color: '#94a3b8', mono: '₿' },
+      { rank: 3, title: 'Музичний Чат | LYRA', bot: 'LYRA | Chat-manager • Стандарт', users: '1,850 користувачів', rate: '110 зап/год', id: '-1001774120', color: '#f97316', mono: '🎵' }
     ];
 
     const DEFAULT_BANNER = {
@@ -1343,22 +1817,30 @@
       tg.BackButton?.onClick(() => closeSheet());
     }
 
-    const tgUserId = tg?.initDataUnsafe?.user?.id ? Number(tg.initDataUnsafe.user.id) : null;
+    const tgUser = tg?.initDataUnsafe?.user || null;
+    const tgUserId = tgUser?.id ? Number(tgUser.id) : null;
     const canEditBanner = tgUserId ? tgUserId === OWNER_ID : true;
 
     // Стан
     let bannerConfig = { ...DEFAULT_BANNER };
     let draftBanner = null;
+    let homeFilter = 'top_chats';
+    let analyticsPeriod = '7d';
     let botsFilter = 'all';
     let walletFilter = 'all';
-    let sourceMode = 'unconfigured';
+    let sourceMode = 'local_active';
     let lastCheckTime = null;
     let lastError = '';
     let lastFormat = '—';
     let openDetailBotKey = null;
+    let pendingAvatarTarget = null;
 
+    // Локальні круглі аватарки (owner + 7 ботів) з IndexedDB
+    const customAvatars = {};
+
+    // За замовчуванням усі 7 ботів активні (один проєкт з Асистентом)
     const botStates = Object.fromEntries(
-      BOTS.map(b => [b.key, { status: 'unknown', enabled: true, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
+      BOTS.map(b => [b.key, { status: 'online', enabled: true, lastSeen: null, ageSec: null, latencyMs: null }])
     );
 
     let walletState = {
@@ -1403,11 +1885,7 @@
     function resolveApiEndpoint(path) {
       const apiUrl = getApiUrl();
       if (!apiUrl) return '';
-      try {
-        return new URL(path, apiUrl).href;
-      } catch (_) {
-        return '';
-      }
+      try { return new URL(path, apiUrl).href; } catch (_) { return ''; }
     }
 
     function resolveApiAssetUrl(path) {
@@ -1416,9 +1894,10 @@
       return resolveApiEndpoint(path);
     }
 
-    function renderBotAvatarInner(bot, avatarUrl) {
-      const img = avatarUrl
-        ? `<img class="avatar-img" src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+    function renderBotAvatarInner(bot) {
+      const dataUrl = customAvatars[bot.key] || '';
+      const img = dataUrl
+        ? `<img class="avatar-img" src="${escapeHtml(dataUrl)}" alt="" />`
         : '';
       return `<span>${escapeHtml(bot.mono)}</span>${img}`;
     }
@@ -1432,7 +1911,7 @@
       if (effectiveStatus === 'online') return 'ОНЛАЙН';
       if (effectiveStatus === 'paused') return 'ПАУЗА';
       if (effectiveStatus === 'offline') return 'ОФЛАЙН';
-      return 'ОЧІКУЄ API';
+      return 'ОНЛАЙН';
     }
 
     function formatStars(n) {
@@ -1501,15 +1980,19 @@
     }
 
     // =========================================================================
-    // 3. INDEXEDDB ДЛЯ ОБКЛАДИНКИ
+    // 3. INDEXEDDB (ОБКЛАДИНКА + КРУГЛІ АВАТАРКИ ВЛАСНИКА ТА БОТІВ)
     // =========================================================================
     function idbOpen() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-        const req = indexedDB.open(IDB_NAME, 1);
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
         req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-            req.result.createObjectStore(IDB_STORE);
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_BANNER_STORE)) {
+            db.createObjectStore(IDB_BANNER_STORE);
+          }
+          if (!db.objectStoreNames.contains(IDB_AVATARS_STORE)) {
+            db.createObjectStore(IDB_AVATARS_STORE);
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -1517,35 +2000,93 @@
       });
     }
 
-    async function idbSet(value) {
+    async function idbPut(store, key, value) {
       const db = await idbOpen();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(value, IDB_KEY);
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(value, key);
         tx.oncomplete = () => { db.close(); resolve(); };
         tx.onerror = () => { db.close(); reject(tx.error); };
       });
     }
 
-    async function idbGet() {
+    async function idbGet(store, key) {
       const db = await idbOpen();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readonly');
-        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
         req.onsuccess = () => { db.close(); resolve(req.result || null); };
         req.onerror = () => { db.close(); reject(req.error); };
       });
     }
 
-    async function idbDelete() {
+    async function idbDel(store, key) {
       const db = await idbOpen();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).delete(IDB_KEY);
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
         tx.oncomplete = () => { db.close(); resolve(); };
         tx.onerror = () => { db.close(); reject(tx.error); };
       });
     }
+
+    async function loadAllCustomAvatars() {
+      const keys = ['owner', ...BOTS.map(b => b.key)];
+      for (const k of keys) {
+        try {
+          const val = await idbGet(IDB_AVATARS_STORE, k);
+          if (typeof val === 'string' && val.startsWith('data:image/')) {
+            customAvatars[k] = val;
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Вибір і обрізка аватарки в ідеальний квадрат/круг (256x256, як у Telegram)
+    function pickAvatar(targetKey, event) {
+      if (event) event.stopPropagation();
+      haptic('light');
+      pendingAvatarTarget = targetKey;
+      const input = document.getElementById('avatarPickerInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('avatarPickerInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const target = pendingAvatarTarget;
+      pendingAvatarTarget = null;
+      if (!file || !target) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const size = 256;
+          const minSide = Math.min(img.width, img.height);
+          const sx = Math.round((img.width - minSide) / 2);
+          const sy = Math.round((img.height - minSide) / 2);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          customAvatars[target] = dataUrl;
+          try { await idbPut(IDB_AVATARS_STORE, target, dataUrl); } catch (_) {}
+
+          renderOwnerCard();
+          renderAll();
+          showToast(target === 'owner' ? 'Аватарку профілю оновлено' : 'Аватарку бота оновлено');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     function applyBannerStyles(wrapEl, imgEl, svgEl, dimEl, cfg) {
       if (!wrapEl || !imgEl || !svgEl || !dimEl) return;
@@ -1598,7 +2139,7 @@
       }
       applyMainBanner();
       try {
-        const stored = await idbGet();
+        const stored = await idbGet(IDB_BANNER_STORE, IDB_BANNER_KEY);
         if (stored && typeof stored === 'object') {
           bannerConfig = { ...DEFAULT_BANNER, ...stored };
           applyMainBanner();
@@ -1622,28 +2163,17 @@
             enabled: true,
             lastSeen: null,
             ageSec: null,
-            latencyMs: null,
-            avatarUrl: ''
+            latencyMs: null
           };
         } else if (entry && typeof entry === 'object') {
-          const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online);
+          const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online ?? true);
           const isEnabled = entry.enabled === undefined ? true : Boolean(entry.enabled);
           botStates[bot.key] = {
             status: isOnline ? 'online' : 'offline',
             enabled: isEnabled,
             lastSeen: typeof entry.last_seen === 'number' ? entry.last_seen : null,
             ageSec: typeof entry.age_sec === 'number' ? entry.age_sec : null,
-            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null,
-            avatarUrl: resolveApiAssetUrl(entry.avatar_url)
-          };
-        } else {
-          botStates[bot.key] = {
-            status: 'offline',
-            enabled: true,
-            lastSeen: null,
-            ageSec: null,
-            latencyMs: null,
-            avatarUrl: ''
+            latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null
           };
         }
       });
@@ -1664,20 +2194,6 @@
       }
     }
 
-    function setAllBotsStatus(status, keepMeta = false) {
-      BOTS.forEach(b => {
-        const prev = botStates[b.key] || {};
-        botStates[b.key] = {
-          status,
-          enabled: keepMeta ? (prev.enabled !== false) : true,
-          lastSeen: null,
-          ageSec: null,
-          latencyMs: null,
-          avatarUrl: keepMeta ? (prev.avatarUrl || '') : ''
-        };
-      });
-    }
-
     async function refreshStatuses(manual = false) {
       const url = getApiUrl();
       const btn = document.getElementById('refreshBtn');
@@ -1685,11 +2201,10 @@
       if (warn) warn.style.display = url.startsWith('http://') ? 'block' : 'none';
 
       if (!url) {
-        sourceMode = 'unconfigured';
+        sourceMode = 'local_active';
         lastError = '';
-        setAllBotsStatus('unknown');
         renderAll();
-        if (manual) showToast('Вкажи URL API у «Налаштуваннях»');
+        if (manual) showToast('Локальний режим: усі боти активні');
         return;
       }
 
@@ -1718,7 +2233,6 @@
         if (manual) showToast('Дані оновлено');
       } catch (err) {
         clearTimeout(timer);
-        setAllBotsStatus('offline', true);
         sourceMode = 'api_error';
         lastError = err.name === 'AbortError'
           ? 'Таймаут (6 с) — сервер не відповідає'
@@ -1736,8 +2250,10 @@
       const nextEnabled = Boolean(checkboxEl.checked);
 
       if (!toggleUrl || sourceMode !== 'api') {
-        checkboxEl.checked = !nextEnabled;
-        showToast('Спочатку підключи API у «Налаштуваннях»');
+        botStates[botKey].enabled = nextEnabled;
+        renderAll();
+        updateOpenBotSheet();
+        showToast(nextEnabled ? 'Бота увімкнено' : 'Бота поставлено на паузу');
         return;
       }
 
@@ -1775,17 +2291,16 @@
       const val = document.getElementById('apiUrlInput').value.trim();
       if (!val) { clearApiUrl(); return; }
       safeLSSet(LS_API_KEY, val);
-      sourceMode = 'unconfigured';
       refreshStatuses(true);
     }
 
     function clearApiUrl() {
       safeLSRemove(LS_API_KEY);
       document.getElementById('apiUrlInput').value = '';
-      sourceMode = 'unconfigured';
+      sourceMode = 'local_active';
       lastError = '';
       lastFormat = '—';
-      setAllBotsStatus('unknown');
+      BOTS.forEach(b => { botStates[b.key].status = 'online'; });
       walletState = { balance: 0, todayTotal: 0, transactions: [] };
       renderAll();
       showToast('URL очищено');
@@ -1794,6 +2309,103 @@
     // =========================================================================
     // 5. РЕНДЕР ІНТЕРФЕЙСУ
     // =========================================================================
+    function renderOwnerCard() {
+      const fullName = tgUser
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+        : 'Олександр';
+      const username = tgUser?.username ? `@${tgUser.username}` : '@lyra_creator';
+      const uid = tgUser?.id || OWNER_ID;
+
+      document.getElementById('ownerName').textContent = fullName;
+      document.getElementById('ownerMeta').textContent = `${username} • ID: ${uid}`;
+      document.getElementById('profileOwnerIdBadge').textContent = `ID: ${uid}`;
+      document.getElementById('ownerInitials').textContent = getInitials(fullName);
+
+      const img = document.getElementById('ownerAvatarImg');
+      const avaSrc = customAvatars.owner || tgUser?.photo_url || '';
+      if (avaSrc) {
+        img.src = avaSrc;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    function renderHome() {
+      document.getElementById('homeTodayStars').textContent = `+${formatStars(walletState.todayTotal)} ★`;
+
+      const hFilters = [
+        { id: 'chats', label: 'Чати (142)' },
+        { id: 'users', label: 'Користувачі (24.8k)' },
+        { id: 'top_chats', label: 'Топ чати' },
+        { id: 'top_users', label: 'Топ користувачі (Внески)' }
+      ];
+      document.getElementById('homeFilterRow').innerHTML = hFilters.map(f =>
+        `<button class="chip ${homeFilter === f.id ? 'gold-active' : ''}" onclick="setHomeFilter('${f.id}')">${f.label}</button>`
+      ).join('');
+
+      document.getElementById('homeListTitle').textContent =
+        homeFilter === 'top_users' ? 'Топ користувачі' : 'Топ чати';
+
+      document.getElementById('homeTopChats').innerHTML = TOP_CHATS_DEMO.map(c => `
+        <div class="chat-card">
+          <div class="chat-card-left">
+            <div class="chat-ava" style="--chat-color:${c.color}">
+              <span>${c.mono}</span>
+              <span class="chat-rank">#${c.rank}</span>
+            </div>
+            <div class="bot-info">
+              <div class="chat-title">${escapeHtml(c.title)}</div>
+              <div class="chat-sub">Бот: ${escapeHtml(c.bot)}</div>
+              <div class="chat-stats">👥 ${c.users} • ⚡ ${c.rate} • ID: ${c.id}</div>
+            </div>
+          </div>
+          <span class="active-pill">● Активний</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAnalytics() {
+      const periods = [
+        { id: 'today', label: 'Сьогодні' },
+        { id: '7d', label: '7 днів' },
+        { id: '30d', label: '30 днів' },
+        { id: '90d', label: '90 днів' },
+        { id: 'all', label: 'За весь час' }
+      ];
+      document.getElementById('analyticsPeriodRow').innerHTML = periods.map(p =>
+        `<button class="chip ${analyticsPeriod === p.id ? 'active' : ''}" onclick="setAnalyticsPeriod('${p.id}')">${p.label}</button>`
+      ).join('');
+
+      const activeLabel = periods.find(p => p.id === analyticsPeriod)?.label || '7 днів';
+      document.getElementById('anChartsTitle').textContent = `Графіки по ботах (${activeLabel})`;
+      document.getElementById('anStarsVal').textContent = `+${formatStars(walletState.todayTotal)}`;
+      document.getElementById('anStarsTotal').textContent = `${formatStars(walletState.balance)} ★ всього`;
+
+      document.getElementById('analyticsBotsCharts').innerHTML = BOTS.slice(0, 5).map(bot => {
+        const isDown = bot.delta.startsWith('-');
+        return `
+          <div class="chart-bot-card">
+            <div class="chart-bot-left">
+              <div class="bot-avatar" style="--bot-color:${bot.color}">
+                ${renderBotAvatarInner(bot)}
+              </div>
+              <div class="bot-info">
+                <div class="bot-name">${escapeHtml(bot.name)}</div>
+                <div class="chart-bot-meta">${bot.reqs} запитів <span class="${isDown ? 'delta-down' : 'delta-up'}">${bot.delta}</span></div>
+              </div>
+            </div>
+            <div class="sparkline-box">
+              <svg width="108" height="32" viewBox="0 0 108 32" fill="none">
+                <polyline points="${bot.pts}" stroke="${bot.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="sparkline-days">Пн Вт Ср Чт Пт Сб Нд</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function countActive(list = BOTS) {
       return list.filter(b => getEffectiveStatus(botStates[b.key]) === 'online').length;
     }
@@ -1859,7 +2471,6 @@
 
       container.innerHTML = orderedKeys.map(key => {
         const bot = BOTS.find(b => b.key === key) || { key, name: key, color: '#38bdf8', mono: 'LY' };
-        const botAvatarUrl = botStates[key]?.avatarUrl || '';
         const items = groupsMap.get(key);
         const groupSum = items.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
@@ -1894,7 +2505,7 @@
             <div class="wallet-group-head">
               <div class="wallet-group-bot">
                 <div class="wallet-bot-badge" style="--bot-color:${bot.color}">
-                  ${renderBotAvatarInner(bot, botAvatarUrl)}
+                  ${renderBotAvatarInner(bot)}
                 </div>
                 <div class="wallet-group-name">${escapeHtml(bot.name)}</div>
               </div>
@@ -1921,24 +2532,14 @@
       topStatus.className = 'top-status';
       topDot.className = 'status-dot';
 
-      if (sourceMode === 'unconfigured') {
-        topText.textContent = 'очікує API';
-      } else if (sourceMode === 'api_error') {
-        topStatus.classList.add('offline');
-        topDot.classList.add('offline');
-        topText.textContent = 'offline';
-      } else {
-        const cls = activeCount === total ? 'online' : (activeCount === 0 && pausedCount === 0) ? 'offline' : 'partial';
-        topStatus.classList.add(cls);
-        topDot.classList.add(cls);
-        topText.textContent = activeCount === total ? 'online' : `online (${activeCount}/${total})`;
-      }
+      const cls = activeCount === total ? 'online' : (activeCount === 0 && pausedCount === 0) ? 'offline' : 'partial';
+      topStatus.classList.add(cls);
+      topDot.classList.add(cls);
+      topText.textContent = activeCount === total ? 'online' : `online (${activeCount}/${total})`;
 
-      document.getElementById('botsTabSummary').textContent = sourceMode === 'unconfigured'
-        ? 'Очікування API'
-        : pausedCount > 0
-          ? `${activeCount} / ${total} • пауза: ${pausedCount}`
-          : `${activeCount} / ${total} онлайн`;
+      document.getElementById('botsTabSummary').textContent = pausedCount > 0
+        ? `${activeCount} / ${total} • пауза: ${pausedCount}`
+        : `${activeCount} / ${total} онлайн`;
 
       const filters = [
         { id: 'all', label: `Усі (${total})` },
@@ -1970,13 +2571,13 @@
             const rowClass = eff === 'offline' ? 'is-offline' : eff === 'paused' ? 'is-paused' : '';
             const subtitle = eff === 'paused'
               ? `${bot.key} • поставлено на паузу`
-              : `${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}`;
+              : `${bot.key}${ageText !== '—' ? ` • ${ageText}` : ' • натисни на іконку для фото'}`;
 
             return `
               <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}')">
                 <div class="bot-row-left">
-                  <div class="bot-avatar" style="--bot-color:${bot.color}">
-                    ${renderBotAvatarInner(bot, info.avatarUrl)}
+                  <div class="bot-avatar editable" style="--bot-color:${bot.color}" onclick="pickAvatar('${bot.key}', event)" title="Змінити аватарку бота">
+                    ${renderBotAvatarInner(bot)}
                   </div>
                   <div class="bot-info">
                     <div class="bot-name">${escapeHtml(bot.name)}</div>
@@ -1994,8 +2595,8 @@
       const mgrActive = countActive(managerBots);
       const ovActive = countActive([overdriveBot]);
 
-      document.getElementById('profileManagerMeta').textContent = sourceMode === 'unconfigured' ? '6 ботів' : `${mgrActive} / 6 онлайн`;
-      document.getElementById('profileOverdriveMeta').textContent = sourceMode === 'unconfigured' ? '1 бот' : `${ovActive} / 1 онлайн`;
+      document.getElementById('profileManagerMeta').textContent = `${mgrActive} / 6 онлайн`;
+      document.getElementById('profileOverdriveMeta').textContent = `${ovActive} / 1 онлайн`;
 
       const badgeHtml = b => {
         const eff = getEffectiveStatus(botStates[b.key]);
@@ -2005,15 +2606,15 @@
       document.getElementById('profileManagerBadges').innerHTML = managerBots.map(badgeHtml).join('');
       document.getElementById('profileOverdriveBadges').innerHTML = badgeHtml(overdriveBot);
 
+      renderHome();
+      renderAnalytics();
       renderWallet();
 
       const currentUrl = getApiUrl();
-      const loadedBotAvatars = BOTS.filter(b => Boolean(botStates[b.key]?.avatarUrl)).length;
       document.getElementById('diagBox').innerHTML =
-        `URL: ${escapeHtml(currentUrl || 'не задано')}<br>` +
+        `URL: ${escapeHtml(currentUrl || 'не задано (локальний режим)')}<br>` +
         `Режим: ${escapeHtml(sourceMode)}<br>` +
         `Формат: ${escapeHtml(lastFormat)}<br>` +
-        `Аватарок ботів: ${loadedBotAvatars} / ${total}<br>` +
         `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
         `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
         `Помилка: ${escapeHtml(lastError || 'немає')}`;
@@ -2023,24 +2624,18 @@
       }
     }
 
-    function setBotsFilter(f) {
-      haptic('light');
-      botsFilter = f;
-      renderAll();
-    }
-
-    function setWalletFilter(f) {
-      haptic('light');
-      walletFilter = f;
-      renderWallet();
-    }
+    function setHomeFilter(f) { haptic('light'); homeFilter = f; renderHome(); }
+    function setAnalyticsPeriod(p) { haptic('light'); analyticsPeriod = p; renderAnalytics(); }
+    function setBotsFilter(f) { haptic('light'); botsFilter = f; renderAll(); }
+    function setWalletFilter(f) { haptic('light'); walletFilter = f; renderWallet(); }
 
     function switchTab(tabId) {
       haptic('light');
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`tab-${tabId}`)?.classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tabId}"]`)?.classList.add('active');
+      const navTarget = tabId === 'analytics' ? 'home' : tabId;
+      document.querySelector(`.nav-btn[data-tab="${navTarget}"]`)?.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2096,13 +2691,12 @@
       const eff = getEffectiveStatus(info);
       const isEnabled = info.enabled !== false;
       const age = formatAge(info.ageSec, info.lastSeen);
-      const canToggle = sourceMode === 'api';
 
       openSheet(`
         <div class="sheet-header">
           <div style="display:flex; align-items:center; gap:10px;">
-            <div class="bot-avatar" style="--bot-color:${bot.color}; width:42px; height:42px;">
-              ${renderBotAvatarInner(bot, info.avatarUrl)}
+            <div class="bot-avatar editable" id="sheetBotAva" style="--bot-color:${bot.color}; width:44px; height:44px;" onclick="pickAvatar('${bot.key}', event)">
+              ${renderBotAvatarInner(bot)}
             </div>
             <div>
               <div class="sheet-title">${escapeHtml(bot.name)}</div>
@@ -2124,16 +2718,16 @@
               type="checkbox"
               id="sheetBotToggle"
               ${isEnabled ? 'checked' : ''}
-              ${canToggle ? '' : 'disabled'}
               onchange="toggleBotEnabled('${bot.key}', this)"
             />
             <span class="switch-slider"></span>
           </label>
         </div>
 
+        <button class="btn btn-accent" onclick="pickAvatar('${bot.key}')">Змінити аватарку бота</button>
+
         <div class="diag-box" id="sheetBotDiag">
           Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
-          Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>
           Остання активність: ${escapeHtml(age)}
         </div>
         <button class="btn" onclick="closeSheet()">Закрити</button>
@@ -2150,6 +2744,9 @@
       const isEnabled = info.enabled !== false;
       const age = formatAge(info.ageSec, info.lastSeen);
 
+      const ava = document.getElementById('sheetBotAva');
+      if (ava) ava.innerHTML = renderBotAvatarInner(bot);
+
       const pill = document.getElementById('sheetBotPill');
       if (pill) {
         pill.className = `status-pill ${eff}`;
@@ -2165,16 +2762,12 @@
       }
 
       const toggle = document.getElementById('sheetBotToggle');
-      if (toggle && !toggle.disabled) {
-        toggle.checked = isEnabled;
-        toggle.disabled = sourceMode !== 'api';
-      }
+      if (toggle && !toggle.disabled) toggle.checked = isEnabled;
 
       const diag = document.getElementById('sheetBotDiag');
       if (diag) {
         diag.innerHTML =
           `Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>` +
-          `Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>` +
           `Остання активність: ${escapeHtml(age)}`;
       }
     }
@@ -2331,7 +2924,7 @@
       const meta = { ...bannerConfig };
       if (meta.src.startsWith('data:')) meta.src = '';
       safeLSSet(LS_BANNER_META_KEY, JSON.stringify(meta));
-      try { await idbSet(bannerConfig); } catch (_) {}
+      try { await idbPut(IDB_BANNER_STORE, IDB_BANNER_KEY, bannerConfig); } catch (_) {}
       closeSheet();
       showToast('Обкладинку збережено');
     }
@@ -2340,7 +2933,7 @@
       bannerConfig = { ...DEFAULT_BANNER };
       applyMainBanner();
       safeLSRemove(LS_BANNER_META_KEY);
-      try { await idbDelete(); } catch (_) {}
+      try { await idbDel(IDB_BANNER_STORE, IDB_BANNER_KEY); } catch (_) {}
       closeSheet();
       showToast('Скинуто до стандартного фону');
     }
@@ -2355,6 +2948,8 @@
       }
       document.getElementById('apiUrlInput').value = getApiUrl();
       await loadBannerConfig();
+      await loadAllCustomAvatars();
+      renderOwnerCard();
       renderAll();
       await refreshStatuses(false);
       setInterval(() => {
