@@ -53,7 +53,7 @@
       min-height: 100vh;
     }
 
-    /* Компактна шапка без хрестика та дублювання назви */
+    /* Компактна шапка */
     .topbar {
       position: sticky;
       top: 0;
@@ -98,7 +98,8 @@
       box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
     }
 
-    .status-dot.partial {
+    .status-dot.partial,
+    .status-dot.paused {
       background: var(--gold);
       box-shadow: 0 0 8px rgba(245, 185, 66, 0.75);
     }
@@ -313,7 +314,7 @@
       border: 1px solid var(--border);
       background: var(--card);
       cursor: pointer;
-      transition: transform 0.14s, opacity 0.2s;
+      transition: transform 0.14s, opacity 0.2s, border-color 0.2s;
     }
 
     .bot-row:active {
@@ -323,6 +324,11 @@
     .bot-row.is-offline {
       opacity: 0.6;
       border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .bot-row.is-paused {
+      opacity: 0.82;
+      border-color: rgba(245, 185, 66, 0.32);
     }
 
     .bot-row-left {
@@ -397,6 +403,12 @@
       border-color: rgba(16, 185, 129, 0.35);
     }
 
+    .status-pill.paused {
+      color: var(--gold-soft);
+      background: rgba(245, 185, 66, 0.14);
+      border-color: rgba(245, 185, 66, 0.4);
+    }
+
     .status-pill.offline {
       color: #f87171;
       background: rgba(239, 68, 68, 0.14);
@@ -407,6 +419,91 @@
       color: #cbd5e1;
       background: rgba(100, 116, 139, 0.2);
       border-color: rgba(100, 116, 139, 0.35);
+    }
+
+    /* Повзунок керування роботою бота */
+    .control-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(25, 30, 44, 0.95), rgba(16, 20, 30, 0.98));
+    }
+
+    .control-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .control-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .control-sub.is-on {
+      color: #34d399;
+    }
+
+    .control-sub.is-off {
+      color: var(--gold-soft);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: background 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: #10b981;
+      border-color: rgba(52, 211, 153, 0.7);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(22px);
+    }
+
+    .switch input:disabled + .switch-slider {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     /* Вкладка Гаманець */
@@ -741,12 +838,6 @@
       gap: 8px;
     }
 
-    .btn-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
     .btn {
       padding: 10px 12px;
       border-radius: 11px;
@@ -802,7 +893,7 @@
       display: none;
     }
 
-    /* Нижня навігація (5 вкладок) */
+    /* Нижня навігація (5 вкладок без обрізання тексту) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -811,7 +902,7 @@
       width: 100%;
       max-width: 440px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       padding: 0 2px calc(10px + env(safe-area-inset-bottom));
       background: rgba(13, 16, 23, 0.96);
       backdrop-filter: blur(16px);
@@ -828,9 +919,11 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      padding: 9px 2px 2px;
-      font-size: 10px;
+      padding: 9px 1px 2px;
+      font-size: 9.2px;
+      letter-spacing: -0.2px;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -1060,7 +1153,7 @@
     </div>
 
     <main class="content">
-      <!-- 1. ГОЛОВНА (поки порожня) -->
+      <!-- 1. ГОЛОВНА -->
       <section class="tab-panel active" id="tab-home">
         <div class="empty-home">
           <div class="empty-home-title">Головна сторінка поки порожня</div>
@@ -1147,7 +1240,7 @@
           </p>
           <div>
             <label class="field-label" for="apiUrlInput">HTTPS URL API</label>
-            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://api.example.com/api/status" />
+            <input id="apiUrlInput" class="text-input" type="url" placeholder="https://example.lhr.life/api/status" />
           </div>
           <div class="warn-box" id="httpWarnBox">
             Telegram Mini App працює через HTTPS, тому <code>http://</code> адреси заблокуються браузером. Потрібен HTTPS-тунель або домен.
@@ -1164,20 +1257,6 @@
           <h2>Верхня обкладинка</h2>
           <p class="panel-text">Редагування банера доступне лише для ID 9120382455 (зберігається локально).</p>
           <button class="btn btn-accent" onclick="openBannerEditor()">Відкрити редактор фону</button>
-        </div>
-
-        <div class="panel-card">
-          <h2>Перевірка вигляду (тест)</h2>
-          <p class="panel-text">Тимчасова симуляція статусів ботів або надходжень у Гаманці для перевірки інтерфейсу.</p>
-          <div class="btn-row-3">
-            <button class="btn" onclick="runMockStatus('all_on')">Усі онлайн</button>
-            <button class="btn" onclick="runMockStatus('mixed')">Частина</button>
-            <button class="btn btn-danger" onclick="runMockStatus('all_off')">Усі офлайн</button>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-gold" onclick="runWalletMock(true)">Тест Гаманця ★</button>
-            <button class="btn" onclick="resetAllMocks()">Скинути тест</button>
-          </div>
         </div>
       </section>
     </main>
@@ -1276,10 +1355,10 @@
     let lastCheckTime = null;
     let lastError = '';
     let lastFormat = '—';
-    let walletMockActive = false;
+    let openDetailBotKey = null;
 
     const botStates = Object.fromEntries(
-      BOTS.map(b => [b.key, { status: 'unknown', lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
+      BOTS.map(b => [b.key, { status: 'unknown', enabled: true, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' }])
     );
 
     let walletState = {
@@ -1321,9 +1400,7 @@
       return saved || DEFAULT_API_URL.trim();
     }
 
-    function resolveApiAssetUrl(path) {
-      if (!path) return '';
-      if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+    function resolveApiEndpoint(path) {
       const apiUrl = getApiUrl();
       if (!apiUrl) return '';
       try {
@@ -1333,11 +1410,29 @@
       }
     }
 
+    function resolveApiAssetUrl(path) {
+      if (!path) return '';
+      if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+      return resolveApiEndpoint(path);
+    }
+
     function renderBotAvatarInner(bot, avatarUrl) {
       const img = avatarUrl
         ? `<img class="avatar-img" src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
         : '';
       return `<span>${escapeHtml(bot.mono)}</span>${img}`;
+    }
+
+    function getEffectiveStatus(info) {
+      if (info.status === 'online' && info.enabled === false) return 'paused';
+      return info.status;
+    }
+
+    function statusLabel(effectiveStatus) {
+      if (effectiveStatus === 'online') return 'ОНЛАЙН';
+      if (effectiveStatus === 'paused') return 'ПАУЗА';
+      if (effectiveStatus === 'offline') return 'ОФЛАЙН';
+      return 'ОЧІКУЄ API';
     }
 
     function formatStars(n) {
@@ -1508,7 +1603,7 @@
     }
 
     // =========================================================================
-    // 4. ОПИТУВАННЯ /api/status (БОТИ + АВАТАРКИ + ГАМАНЕЦЬ)
+    // 4. ОПИТУВАННЯ /api/status ТА КЕРУВАННЯ БОТАМИ
     // =========================================================================
     function applyStatusPayload(data) {
       const container = (data && typeof data.bots === 'object' && data.bots !== null) ? data.bots : data;
@@ -1520,6 +1615,7 @@
         if (typeof entry === 'boolean') {
           botStates[bot.key] = {
             status: entry ? 'online' : 'offline',
+            enabled: true,
             lastSeen: null,
             ageSec: null,
             latencyMs: null,
@@ -1527,19 +1623,28 @@
           };
         } else if (entry && typeof entry === 'object') {
           const isOnline = Boolean(entry.online ?? entry.active ?? entry.is_online);
+          const isEnabled = entry.enabled === undefined ? true : Boolean(entry.enabled);
           botStates[bot.key] = {
             status: isOnline ? 'online' : 'offline',
+            enabled: isEnabled,
             lastSeen: typeof entry.last_seen === 'number' ? entry.last_seen : null,
             ageSec: typeof entry.age_sec === 'number' ? entry.age_sec : null,
             latencyMs: typeof entry.latency_ms === 'number' ? entry.latency_ms : null,
             avatarUrl: resolveApiAssetUrl(entry.avatar_url)
           };
         } else {
-          botStates[bot.key] = { status: 'offline', lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: '' };
+          botStates[bot.key] = {
+            status: 'offline',
+            enabled: true,
+            lastSeen: null,
+            ageSec: null,
+            latencyMs: null,
+            avatarUrl: ''
+          };
         }
       });
 
-      if (!walletMockActive && data && typeof data.wallet === 'object' && data.wallet !== null) {
+      if (data && typeof data.wallet === 'object' && data.wallet !== null) {
         const rawTxs = Array.isArray(data.wallet.transactions) ? data.wallet.transactions : [];
         const txs = rawTxs.map(t => ({
           ...t,
@@ -1555,10 +1660,17 @@
       }
     }
 
-    function setAllBotsStatus(status, keepAvatars = false) {
+    function setAllBotsStatus(status, keepMeta = false) {
       BOTS.forEach(b => {
-        const prevAvatar = keepAvatars ? (botStates[b.key]?.avatarUrl || '') : '';
-        botStates[b.key] = { status, lastSeen: null, ageSec: null, latencyMs: null, avatarUrl: prevAvatar };
+        const prev = botStates[b.key] || {};
+        botStates[b.key] = {
+          status,
+          enabled: keepMeta ? (prev.enabled !== false) : true,
+          lastSeen: null,
+          ageSec: null,
+          latencyMs: null,
+          avatarUrl: keepMeta ? (prev.avatarUrl || '') : ''
+        };
       });
     }
 
@@ -1569,11 +1681,9 @@
       if (warn) warn.style.display = url.startsWith('http://') ? 'block' : 'none';
 
       if (!url) {
-        if (sourceMode !== 'mock') {
-          sourceMode = 'unconfigured';
-          lastError = '';
-          setAllBotsStatus('unknown');
-        }
+        sourceMode = 'unconfigured';
+        lastError = '';
+        setAllBotsStatus('unknown');
         renderAll();
         if (manual) showToast('Вкажи URL API у «Налаштуваннях»');
         return;
@@ -1617,6 +1727,46 @@
       }
     }
 
+    async function toggleBotEnabled(botKey, checkboxEl) {
+      const toggleUrl = resolveApiEndpoint('/api/bot/toggle');
+      const nextEnabled = Boolean(checkboxEl.checked);
+
+      if (!toggleUrl || sourceMode !== 'api') {
+        checkboxEl.checked = !nextEnabled;
+        showToast('Спочатку підключи API у «Налаштуваннях»');
+        return;
+      }
+
+      haptic('medium');
+      checkboxEl.disabled = true;
+
+      try {
+        const res = await fetch(toggleUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Telegram-Init-Data': tg?.initData || ''
+          },
+          body: JSON.stringify({ bot_key: botKey, enabled: nextEnabled })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const confirmed = Boolean(data.enabled);
+        botStates[botKey].enabled = confirmed;
+        checkboxEl.checked = confirmed;
+        renderAll();
+        updateOpenBotSheet();
+        showToast(confirmed ? 'Бота увімкнено' : 'Бота поставлено на паузу');
+      } catch (err) {
+        checkboxEl.checked = !nextEnabled;
+        showToast('Не вдалося змінити стан бота');
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    }
+
     function saveApiUrl() {
       const val = document.getElementById('apiUrlInput').value.trim();
       if (!val) { clearApiUrl(); return; }
@@ -1632,86 +1782,24 @@
       lastError = '';
       lastFormat = '—';
       setAllBotsStatus('unknown');
-      if (!walletMockActive) {
-        walletState = { balance: 0, todayTotal: 0, transactions: [] };
-      }
+      walletState = { balance: 0, todayTotal: 0, transactions: [] };
       renderAll();
       showToast('URL очищено');
-    }
-
-    function runMockStatus(mode) {
-      haptic('light');
-      sourceMode = 'mock';
-      lastCheckTime = new Date().toLocaleTimeString('uk-UA');
-      lastFormat = 'тестова симуляція';
-      lastError = '';
-      const onlineKeys = mode === 'all_on'
-        ? BOTS.map(b => b.key)
-        : mode === 'mixed'
-          ? ['overdrive', 'chat_manager', 'emerald', 'orbit', 'cosmos']
-          : [];
-      BOTS.forEach(b => {
-        const on = onlineKeys.includes(b.key);
-        const prevAvatar = botStates[b.key]?.avatarUrl || '';
-        botStates[b.key] = {
-          status: on ? 'online' : 'offline',
-          lastSeen: null,
-          ageSec: on ? 6 : 195,
-          latencyMs: on ? 38 : null,
-          avatarUrl: prevAvatar
-        };
-      });
-      renderAll();
-      showToast(mode === 'all_on' ? 'Тест: усі 7 онлайн' : mode === 'mixed' ? 'Тест: 5 онлайн, 2 офлайн' : 'Тест: усі 7 офлайн');
-    }
-
-    function runWalletMock(enable) {
-      haptic('light');
-      walletMockActive = Boolean(enable);
-      if (walletMockActive) {
-        walletState = {
-          balance: 350,
-          todayTotal: 350,
-          transactions: [
-            { bot_key: 'overdrive', user_name: 'Максим К.', user_id: 4821, amount: 30, category: 'premium', time: '16:42', is_today: true },
-            { bot_key: 'overdrive', user_name: 'Ірина Т.', user_id: 3088, amount: 30, category: 'premium', time: '16:14', is_today: true },
-            { bot_key: 'overdrive', user_name: 'Денис П.', user_id: 7502, amount: 100, category: 'notes', time: '15:50', is_today: true },
-            { bot_key: 'emerald', user_name: 'Олена С.', user_id: 1934, amount: 100, category: 'notes', time: '16:35', is_today: true },
-            { bot_key: 'emerald', user_name: 'Артем В.', user_id: 6149, amount: 50, category: 'notes', time: '15:59', is_today: true },
-            { bot_key: 'chat_manager', user_name: 'Олексій Б.', user_id: 2841, amount: 40, category: 'notes', time: '15:20', is_today: true }
-          ]
-        };
-        renderAll();
-        switchTab('wallet');
-        showToast('Тест Гаманця увімкнено');
-      } else {
-        walletState = { balance: 0, todayTotal: 0, transactions: [] };
-        renderAll();
-      }
-    }
-
-    function resetAllMocks() {
-      haptic('light');
-      walletMockActive = false;
-      walletState = { balance: 0, todayTotal: 0, transactions: [] };
-      sourceMode = getApiUrl() ? 'api' : 'unconfigured';
-      setAllBotsStatus('unknown', true);
-      if (getApiUrl()) refreshStatuses(false);
-      else renderAll();
-      showToast('Тест скинуто');
     }
 
     // =========================================================================
     // 5. РЕНДЕР ІНТЕРФЕЙСУ
     // =========================================================================
-    function countOnline(list = BOTS) {
-      return list.filter(b => botStates[b.key].status === 'online').length;
+    function countActive(list = BOTS) {
+      return list.filter(b => getEffectiveStatus(botStates[b.key]) === 'online').length;
     }
 
-    function statusLabel(st) {
-      if (st === 'online') return 'ОНЛАЙН';
-      if (st === 'offline') return 'ОФЛАЙН';
-      return 'ОЧІКУЄ API';
+    function countPaused(list = BOTS) {
+      return list.filter(b => getEffectiveStatus(botStates[b.key]) === 'paused').length;
+    }
+
+    function countOffline(list = BOTS) {
+      return list.filter(b => botStates[b.key].status === 'offline').length;
     }
 
     function renderWallet() {
@@ -1816,7 +1904,9 @@
     }
 
     function renderAll() {
-      const onlineCount = countOnline();
+      const activeCount = countActive();
+      const pausedCount = countPaused();
+      const offlineCount = countOffline();
       const total = BOTS.length;
 
       const topStatus = document.getElementById('topStatus');
@@ -1832,52 +1922,62 @@
         topDot.classList.add('offline');
         topText.textContent = 'offline';
       } else {
-        const cls = onlineCount === total ? 'online' : onlineCount === 0 ? 'offline' : 'partial';
+        const cls = activeCount === total ? 'online' : (activeCount === 0 && pausedCount === 0) ? 'offline' : 'partial';
         topStatus.classList.add(cls);
         topDot.classList.add(cls);
-        topText.textContent = onlineCount === total ? 'online' : `online (${onlineCount}/${total})`;
+        topText.textContent = activeCount === total ? 'online' : `online (${activeCount}/${total})`;
       }
 
       document.getElementById('botsTabSummary').textContent = sourceMode === 'unconfigured'
         ? 'Очікування API'
-        : `${onlineCount} / ${total} онлайн`;
+        : pausedCount > 0
+          ? `${activeCount} / ${total} • пауза: ${pausedCount}`
+          : `${activeCount} / ${total} онлайн`;
 
       const filters = [
         { id: 'all', label: `Усі (${total})` },
         { id: 'manager', label: 'Chat-manager (6)' },
         { id: 'overdrive', label: 'Overdrive (1)' },
-        { id: 'online', label: `Онлайн (${onlineCount})` },
-        { id: 'offline', label: `Офлайн (${BOTS.filter(b => botStates[b.key].status === 'offline').length})` }
+        { id: 'online', label: `Онлайн (${activeCount})` },
+        { id: 'paused', label: `Пауза (${pausedCount})` },
+        { id: 'offline', label: `Офлайн (${offlineCount})` }
       ];
       document.getElementById('botsFilterRow').innerHTML = filters.map(f =>
         `<button class="chip ${botsFilter === f.id ? 'active' : ''}" onclick="setBotsFilter('${f.id}')">${f.label}</button>`
       ).join('');
 
       const filtered = BOTS.filter(b => {
-        const st = botStates[b.key].status;
+        const eff = getEffectiveStatus(botStates[b.key]);
         if (botsFilter === 'manager') return b.group === 'manager';
         if (botsFilter === 'overdrive') return b.group === 'overdrive';
-        if (botsFilter === 'online') return st === 'online';
-        if (botsFilter === 'offline') return st === 'offline';
+        if (botsFilter === 'online') return eff === 'online';
+        if (botsFilter === 'paused') return eff === 'paused';
+        if (botsFilter === 'offline') return eff === 'offline';
         return true;
       });
 
       document.getElementById('botsFullList').innerHTML = filtered.length
         ? filtered.map(bot => {
             const info = botStates[bot.key];
+            const eff = getEffectiveStatus(info);
             const ageText = formatAge(info.ageSec, info.lastSeen);
+            const rowClass = eff === 'offline' ? 'is-offline' : eff === 'paused' ? 'is-paused' : '';
+            const subtitle = eff === 'paused'
+              ? `${bot.key} • поставлено на паузу`
+              : `${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}`;
+
             return `
-              <div class="bot-row ${info.status === 'offline' ? 'is-offline' : ''}" onclick="openBotDetail('${bot.key}')">
+              <div class="bot-row ${rowClass}" onclick="openBotDetail('${bot.key}')">
                 <div class="bot-row-left">
                   <div class="bot-avatar" style="--bot-color:${bot.color}">
                     ${renderBotAvatarInner(bot, info.avatarUrl)}
                   </div>
                   <div class="bot-info">
                     <div class="bot-name">${escapeHtml(bot.name)}</div>
-                    <div class="bot-key">${bot.key}${ageText !== '—' ? ` • ${ageText}` : ''}</div>
+                    <div class="bot-key">${escapeHtml(subtitle)}</div>
                   </div>
                 </div>
-                <span class="status-pill ${info.status}">${statusLabel(info.status)}</span>
+                <span class="status-pill ${eff}">${statusLabel(eff)}</span>
               </div>
             `;
           }).join('')
@@ -1885,15 +1985,16 @@
 
       const managerBots = BOTS.filter(b => b.group === 'manager');
       const overdriveBot = BOTS.find(b => b.group === 'overdrive');
-      const mgrOnline = countOnline(managerBots);
-      const ovOnline = countOnline([overdriveBot]);
+      const mgrActive = countActive(managerBots);
+      const ovActive = countActive([overdriveBot]);
 
-      document.getElementById('profileManagerMeta').textContent = sourceMode === 'unconfigured' ? '6 ботів' : `${mgrOnline} / 6 онлайн`;
-      document.getElementById('profileOverdriveMeta').textContent = sourceMode === 'unconfigured' ? '1 бот' : `${ovOnline} / 1 онлайн`;
+      document.getElementById('profileManagerMeta').textContent = sourceMode === 'unconfigured' ? '6 ботів' : `${mgrActive} / 6 онлайн`;
+      document.getElementById('profileOverdriveMeta').textContent = sourceMode === 'unconfigured' ? '1 бот' : `${ovActive} / 1 онлайн`;
 
       const badgeHtml = b => {
-        const st = botStates[b.key].status;
-        return `<span class="mini-badge"><span class="status-dot ${st === 'online' ? 'online' : st === 'offline' ? 'offline' : ''}"></span>${escapeHtml(b.name.replace('LYRA | ', ''))}</span>`;
+        const eff = getEffectiveStatus(botStates[b.key]);
+        const dotCls = eff === 'online' ? 'online' : eff === 'paused' ? 'paused' : eff === 'offline' ? 'offline' : '';
+        return `<span class="mini-badge"><span class="status-dot ${dotCls}"></span>${escapeHtml(b.name.replace('LYRA | ', ''))}</span>`;
       };
       document.getElementById('profileManagerBadges').innerHTML = managerBots.map(badgeHtml).join('');
       document.getElementById('profileOverdriveBadges').innerHTML = badgeHtml(overdriveBot);
@@ -1910,6 +2011,10 @@
         `Оплат у базі: ${(walletState.transactions || []).length}<br>` +
         `Остання перевірка: ${escapeHtml(lastCheckTime || '—')}<br>` +
         `Помилка: ${escapeHtml(lastError || 'немає')}`;
+
+      if (openDetailBotKey) {
+        updateOpenBotSheet();
+      }
     }
 
     function setBotsFilter(f) {
@@ -1945,11 +2050,13 @@
     function closeSheet() {
       document.getElementById('sheetBackdrop').classList.remove('open');
       draftBanner = null;
+      openDetailBotKey = null;
       try { tg?.BackButton?.hide(); } catch (_) {}
     }
 
     function openWithdrawSheet() {
       haptic('light');
+      openDetailBotKey = null;
       openSheet(`
         <div class="sheet-header">
           <div class="sheet-title">Виведення Telegram Stars ★</div>
@@ -1978,8 +2085,13 @@
       haptic('light');
       const bot = BOTS.find(b => b.key === key);
       if (!bot) return;
+      openDetailBotKey = key;
       const info = botStates[key];
+      const eff = getEffectiveStatus(info);
+      const isEnabled = info.enabled !== false;
       const age = formatAge(info.ageSec, info.lastSeen);
+      const canToggle = sourceMode === 'api';
+
       openSheet(`
         <div class="sheet-header">
           <div style="display:flex; align-items:center; gap:10px;">
@@ -1991,21 +2103,80 @@
               <div class="bot-key">API key: ${bot.key}</div>
             </div>
           </div>
-          <span class="status-pill ${info.status}">${statusLabel(info.status)}</span>
+          <span class="status-pill ${eff}" id="sheetBotPill">${statusLabel(eff)}</span>
         </div>
-        <div class="diag-box">
+
+        <div class="control-card">
+          <div>
+            <div class="control-title">Робота бота</div>
+            <div class="control-sub ${isEnabled ? 'is-on' : 'is-off'}" id="sheetBotControlSub">
+              ${isEnabled ? 'Увімкнено • бот відповідає в чатах' : 'Вимкнено • бот поставлено на паузу'}
+            </div>
+          </div>
+          <label class="switch" aria-label="Увімкнути або вимкнути бота">
+            <input
+              type="checkbox"
+              id="sheetBotToggle"
+              ${isEnabled ? 'checked' : ''}
+              ${canToggle ? '' : 'disabled'}
+              onchange="toggleBotEnabled('${bot.key}', this)"
+            />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="diag-box" id="sheetBotDiag">
           Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>
           Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>
-          Остання активність: ${escapeHtml(age)}<br>
-          Затримка: ${info.latencyMs !== null ? `${info.latencyMs} мс` : '—'}
+          Остання активність: ${escapeHtml(age)}
         </div>
         <button class="btn" onclick="closeSheet()">Закрити</button>
       `);
     }
 
+    function updateOpenBotSheet() {
+      if (!openDetailBotKey) return;
+      const bot = BOTS.find(b => b.key === openDetailBotKey);
+      const info = botStates[openDetailBotKey];
+      if (!bot || !info) return;
+
+      const eff = getEffectiveStatus(info);
+      const isEnabled = info.enabled !== false;
+      const age = formatAge(info.ageSec, info.lastSeen);
+
+      const pill = document.getElementById('sheetBotPill');
+      if (pill) {
+        pill.className = `status-pill ${eff}`;
+        pill.textContent = statusLabel(eff);
+      }
+
+      const sub = document.getElementById('sheetBotControlSub');
+      if (sub) {
+        sub.className = `control-sub ${isEnabled ? 'is-on' : 'is-off'}`;
+        sub.textContent = isEnabled
+          ? 'Увімкнено • бот відповідає в чатах'
+          : 'Вимкнено • бот поставлено на паузу';
+      }
+
+      const toggle = document.getElementById('sheetBotToggle');
+      if (toggle && !toggle.disabled) {
+        toggle.checked = isEnabled;
+        toggle.disabled = sourceMode !== 'api';
+      }
+
+      const diag = document.getElementById('sheetBotDiag');
+      if (diag) {
+        diag.innerHTML =
+          `Профіль: ${bot.group === 'overdrive' ? 'LYRA | Overdrive (окремий)' : 'LYRA | Chat-manager (група з 6)'}<br>` +
+          `Аватарка: ${info.avatarUrl ? 'синхронізована з Telegram' : 'стандартна монограма'}<br>` +
+          `Остання активність: ${escapeHtml(age)}`;
+      }
+    }
+
     function openBannerEditor() {
       if (!canEditBanner) return;
       haptic('light');
+      openDetailBotKey = null;
       draftBanner = { ...bannerConfig };
       const fallbackSvgMarkup = document.getElementById('mainBannerFallback').innerHTML;
 
