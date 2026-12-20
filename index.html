@@ -197,6 +197,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 2px 2px 0;
     }
 
@@ -701,6 +702,73 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
+    /* Сповіщення */
+    .notif-card {
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notif-card.unread {
+      border-color: rgba(0, 229, 255, 0.42);
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.08), rgba(20, 24, 34, 0.95));
+    }
+
+    .notif-card.chat-created.unread {
+      border-color: rgba(245, 185, 66, 0.5);
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.09), rgba(20, 24, 34, 0.95));
+    }
+
+    .notif-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notif-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .notif-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .notif-bot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .read-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.12);
+      color: #a5f3fc;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Повзунок керування роботою бота */
     .control-card {
       display: flex;
@@ -1102,6 +1170,26 @@
       box-shadow: 0 0 10px rgba(245, 185, 66, 0.9);
     }
 
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 17px);
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .nav-badge.show { display: inline-flex; }
+
     /* Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
@@ -1401,18 +1489,13 @@
       <section class="tab-panel" id="tab-notifications">
         <div class="section-head">
           <span class="section-title">Сповіщення</span>
-          <span class="profile-meta">0 нових</span>
-        </div>
-        <div class="empty-state">
-          <div class="empty-state-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="profile-meta" id="notifUnreadBadge">0 нових</span>
+            <button class="read-btn" id="markReadBtn" onclick="markAllNotificationsRead()" style="display:none;">Прочитано</button>
           </div>
-          <div class="empty-state-title">Поки немає сповіщень</div>
-          <div class="empty-state-sub">Тут зʼявлятимуться важливі події ботів, нові оплати та системні попередження.</div>
         </div>
+        <div class="filter-row" id="notifFilterRow"></div>
+        <div class="bots-list" id="notificationsContainer"></div>
       </section>
 
       <!-- 4. ГАМАНЕЦЬ -->
@@ -1480,6 +1563,7 @@
       <span>Боти (7)</span>
     </button>
     <button class="nav-btn" data-tab="notifications" onclick="switchTab('notifications')">
+      <span class="nav-badge" id="navNotifBadge">0</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span>Сповіщення</span>
     </button>
@@ -1563,10 +1647,10 @@
     let analyticsPeriod = '7d';
     let botsFilter = 'all';
     let walletFilter = 'all';
+    let notifFilter = 'all';
     let sourceMode = 'local_active';
     let openDetailBotKey = null;
 
-    // Усі 7 ботів активні за замовчуванням
     const botStates = Object.fromEntries(
       BOTS.map(b => [b.key, {
         status: 'online',
@@ -1584,6 +1668,8 @@
       todayTotal: 0,
       transactions: []
     };
+
+    let notificationsState = [];
 
     // =========================================================================
     // 2. УТИЛІТИ
@@ -1707,6 +1793,14 @@
         return new Date(ts).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
       }
       return '—';
+    }
+
+    function formatNotifTime(ts) {
+      if (!ts) return '—';
+      const ms = Number(ts) > 1e12 ? Number(ts) : Number(ts) * 1000;
+      const d = new Date(ms);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
     }
 
     // =========================================================================
@@ -1862,6 +1956,10 @@
           transactions: txs
         };
       }
+
+      if (data && Array.isArray(data.notifications)) {
+        notificationsState = data.notifications;
+      }
     }
 
     async function refreshStatuses(manual = false) {
@@ -1963,6 +2061,31 @@
       }
     }
 
+    async function markAllNotificationsRead() {
+      haptic('light');
+      notificationsState = notificationsState.map(n => ({ ...n, is_read: 1 }));
+      renderNotifications();
+
+      const readUrl = resolveApiEndpoint('/api/notifications/read');
+      if (!readUrl) {
+        showToast('Позначено прочитаними');
+        return;
+      }
+
+      try {
+        await fetch(readUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Telegram-Init-Data': tg?.initData || ''
+          }
+        });
+        showToast('Позначено прочитаними');
+      } catch (_) {
+        showToast('Збережено локально');
+      }
+    }
+
     // =========================================================================
     // 5. РЕНДЕР ІНТЕРФЕЙСУ
     // =========================================================================
@@ -1983,6 +2106,81 @@
       } else {
         img.style.display = 'none';
       }
+    }
+
+    function renderNotifications() {
+      const list = Array.isArray(notificationsState) ? notificationsState : [];
+      const unreadCount = list.filter(n => !n.is_read).length;
+
+      const badgeEl = document.getElementById('notifUnreadBadge');
+      if (badgeEl) badgeEl.textContent = `${unreadCount} нових`;
+
+      const navBadge = document.getElementById('navNotifBadge');
+      if (navBadge) {
+        navBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        navBadge.classList.toggle('show', unreadCount > 0);
+      }
+
+      const markBtn = document.getElementById('markReadBtn');
+      if (markBtn) markBtn.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+
+      const filters = [
+        { id: 'all', label: `Усі (${list.length})` },
+        { id: 'chat_created', label: `Нові чати (${list.filter(n => n.event_type === 'chat_created').length})` },
+        { id: 'unread', label: `Непрочитані (${unreadCount})` }
+      ];
+      document.getElementById('notifFilterRow').innerHTML = filters.map(f =>
+        `<button class="chip ${notifFilter === f.id ? 'active' : ''}" onclick="setNotifFilter('${f.id}')">${f.label}</button>`
+      ).join('');
+
+      const filtered = list.filter(n => {
+        if (notifFilter === 'chat_created') return n.event_type === 'chat_created';
+        if (notifFilter === 'unread') return !n.is_read;
+        return true;
+      });
+
+      const container = document.getElementById('notificationsContainer');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="empty-state-title">Поки немає сповіщень</div>
+            <div class="empty-state-sub">Коли хтось додасть бота Lyra в новий чат або зміниться його стан, подія зʼявиться тут.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => {
+        const bot = BOTS.find(b => b.key === n.bot_key);
+        const botLabel = bot ? bot.name : (n.bot_key || 'LYRA');
+        const isChat = n.event_type === 'chat_created';
+        const icon = isChat ? '🆕' : n.event_type === 'bot_paused' ? '⏸' : '🔔';
+        const cls = [
+          'notif-card',
+          isChat ? 'chat-created' : '',
+          !n.is_read ? 'unread' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <div class="${cls}">
+            <div class="notif-top">
+              <div class="notif-title">${icon} ${escapeHtml(n.title || 'Сповіщення')}</div>
+              <span class="tx-time">${escapeHtml(formatNotifTime(n.created_at))}</span>
+            </div>
+            <div class="panel-text">${escapeHtml(n.message || '')}</div>
+            <div class="notif-meta-row">
+              <span class="notif-bot-tag">Бот: ${escapeHtml(botLabel)}</span>
+              <span>${!n.is_read ? 'Нове' : 'Прочитано'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderHome() {
@@ -2259,6 +2457,7 @@
 
       renderHome();
       renderAnalytics();
+      renderNotifications();
       renderWallet();
 
       if (openDetailBotKey) updateOpenBotSheet();
@@ -2267,6 +2466,7 @@
     function setHomeFilter(f) { haptic('light'); homeFilter = f; renderHome(); }
     function setAnalyticsPeriod(p) { haptic('light'); analyticsPeriod = p; renderAnalytics(); }
     function setBotsFilter(f) { haptic('light'); botsFilter = f; renderAll(); }
+    function setNotifFilter(f) { haptic('light'); notifFilter = f; renderNotifications(); }
     function setWalletFilter(f) { haptic('light'); walletFilter = f; renderWallet(); }
 
     function switchTab(tabId) {
